@@ -411,51 +411,36 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes("This is the cleaning process, from raw records to clean ones, in the order it runs. First, images taken outside the study window are removed from the archive, 29 at location 8. Then duplicate boxes on the same bicycle. Then parked bicycles: a motion camera photographs a parked bike again every time someone walks past, so a box that stays at the same spot for five minutes or more, in most photos of that window, is treated as parked. Then fixed false positives, like tree leaves at night at location 10, 56 boxes removed with a zone I confirmed by eye. And one step adds data back: when a rider is found in one still of a pair but missed in the other, the detector looks again at a lower threshold, and keeps the box only if position and colour match. Each step has a reason, a rule, and an audit file.");
 }
 {
-  const s = content("Structure", "STRUCTURE", "Why a street map (ROI)? Pixels are not places");
-  const J = JOIN.R86_second, [bx1, by1, bx2, by2] = J.box;
-  const iw = 3.65, ih = imgH(iw, 840, 456), g = 0.2;
-  [["roi_zoom_raw.jpg", "What the detector gives"], ["roi_zoom_join.jpg", "Joined with the ROI"]].forEach((f, i) => {
-    const x = M + i * (iw + g);
-    s.addImage({ path: IMG(f[0]), x, y: TOP, w: iw, h: ih, altText: i ? "The same still with the sidewalk, bike lane and travel lane polygons drawn over it and five points along the bottom edge of the box" : "Close-up of a cyclist on the sidewalk with a detection box", objectName: nm("ROI join image") });
-    pill(s, f[1], x + 0.12, TOP + 0.12, 2.3, C.text1, null, 0.34);
-  });
-  const ty = TOP + ih + 0.25, tw = 2 * iw + g;
-  text(s, "THE JOIN ADDS ONE COLUMN TO THE DETECTION ROW", { x: M, y: ty, w: tw, h: 0.3, fontSize: 12, bold: true, color: C.text2, charSpacing: 1.5, valign: "middle" });
-  const votes = J.votes.filter((v) => v === "sidewalk").length;
-  dataTable(s, ["", "img", "x1", "y1", "x2", "y2", "facility"], [["before", "IM_21655.JPG", bx1, by1, bx2, by2, "?"], ["after", "IM_21655.JPG", bx1, by1, bx2, by2, `sidewalk (${votes} of 5 points)`]], { x: M, y: ty + 0.36, w: tw, colW: [0.85, 1.6, 0.62, 0.62, 0.62, 0.62, tw - 4.93], rowH: 0.4, fontSize: 12, align: ["left", "left", "right", "right", "right", "right", "left"] });
-  source(s, "Rider 86, second still. Box read from the review image (about " + String.fromCharCode(177) + "2 px), polygons from loc_04.json.", ty + 0.36 + 1.2 + 0.05);
-  const rx = M + tw + 0.35, rw = CW - tw - 0.35;
-  card(s, rx, TOP, rw, 3.0);
-  text(s, "Three questions the pixels cannot answer", { x: rx + 0.25, y: TOP + 0.15, w: rw - 0.5, h: 0.5, fontSize: 15, bold: true, valign: "middle" });
-  const qs = [["Where is the bike lane in this image?", "the polygons"], ["Which way does traffic go here?", "the flow arrow"], ["Which part of the frame do we study?", "only what the polygons cover"]];
-  qs.forEach((q, i) => {
-    const y = TOP + 0.75 + i * 0.72;
-    text(s, [{ text: q[0], options: { breakLine: true } }, { text: String.fromCharCode(8594) + " " + q[1], options: { bold: true, color: C.accent1 } }], { x: rx + 0.25, y, w: rw - 0.5, h: 0.66, fontSize: 13 });
-  });
-  darkNote(s, rx, TOP + 3.2, rw, BOTTOM - TOP - 3.2, "A spatial join,", "in pixel coordinates: points from the boxes, polygons from the ROI. Without it the boxes are only coordinates.", 14);
-  s.addNotes(`Why do we need a region of interest at all? Because a detector gives coordinates, not places. On the left is what the detector says about rider 86: a box from about x ${bx1} to ${bx2} and y ${by1} to ${by2} pixels. That is all. It does not know where the bike lane is, which way traffic goes, or which part of the frame matters. The ROI answers those three questions. When I join the box to the polygons, the five points along the bottom of the box all fall inside the sidewalk polygon, so the detection row gains one column: facility equals sidewalk. In data terms it is a point-in-polygon spatial join, just in pixel coordinates instead of latitude and longitude. Notice also that the rider's body overlaps the bike lane and the road behind them. That is why the next slide uses the bottom of the box.`);
-}
-{
-  const s = content("Structure", "STRUCTURE", "How the ROI is built, and why each choice");
-  const items = [
-    ["One map per camera", "Every camera sees the street from its own angle. The same pixel is a sidewalk in one view and a travel lane in another."],
-    ["Bottom edge of the box", "The wheels touch the ground. In perspective the rider's body covers the lanes behind, as on the last slide. Five points along the bottom edge vote."],
-    ["One label per pixel", "Where shapes overlap, crosswalk beats bike lane beats sidewalk beats travel lane. The road can be drawn across the street and the narrow facilities on top."],
-    ["A flow arrow per view", "With or against only means something relative to traffic, and traffic points a different way in every image."],
-    ["Arrow from moving cars", "Set from vehicles seen in the images, not from a map. Road markings help where visible."],
-    ["Near side only", "Far-side riders are hidden behind traffic, and a two-way street has no single direction."],
+  const s = content("Structure", "STRUCTURE", "The ROI: a street map that turns pixels into places");
+  const G = require("./img/roi_annot.json"), [IW, IH] = G.img, sh = G.y_shift;
+  const lw = 2.3, g = 0.17, iw = 7.2, ih = imgH(iw, IW, IH), ix = M + lw + g, iy = TOP;
+  s.addImage({ path: IMG("roi_annot.jpg"), x: ix, y: iy, w: iw, h: ih, altText: "Loc 04 camera view with the sidewalk, bike lane and travel lane polygons, the traffic flow arrow, and a cyclist on the sidewalk with a detection box and five points along its bottom edge", objectName: "Annotated ROI view" });
+  const P = (px, py) => [ix + px * iw / IW, iy + (py - sh) * ih / IH];
+  const zw = 2.3, zh = imgH(zw, G.inset_size[0], G.inset_size[1]), zx = ix + 0.1, zy = iy + 0.1;
+  s.addImage({ path: IMG("roi_inset.jpg"), x: zx, y: zy, w: zw, h: zh, altText: "Close-up of the cyclist: the body overlaps the bike lane and road polygons while the wheels are on the sidewalk", objectName: "ROI zoom" });
+  s.addShape(S.RECTANGLE, { x: zx, y: zy, w: zw, h: zh, fill: { type: "none" }, line: { color: H.lt1, width: 2 }, objectName: "Zoom frame" });
+  pill(s, "ZOOM", zx + 0.08, zy + 0.08, 0.7, C.text1, null, 0.26);
+  const Z = (px, py) => [zx + px * zw / G.inset_size[0], zy + py * zh / G.inset_size[1]];
+  const mid = G.pts_inset[2];
+  const rx = ix + iw + g, rw = M + CW - rx, cgap = 0.16, ch = (ih - 2 * cgap) / 3;
+  const callouts = [
+    [M, 0, "Not the whole box", "In perspective the rider's body covers the bike lane and road behind them.", Z(460, 95), 0.45],
+    [M, 1, "Bottom edge votes", `The wheels touch the ground. Five points vote: here ${G.pts_inset.length} of 5 land on the sidewalk.`, Z(mid[0], mid[1]), 0.5],
+    [M, 2, "Three polygons per camera", "Sidewalk, bike lane, travel lane. Every view has its own angle, so every camera gets its own map.", P(95, 520), 0.5],
+    [rx, 0, "Near side only", "The far side is left unmapped: riders there hide behind traffic.", P(980, 312), 0.45],
+    [rx, 1, "Flow arrow", "With or against only means something relative to traffic. Set from moving cars, not a map.", P(G.flow_img[2] - 20, G.flow_img[3] - 8), 0.55],
+    [rx, 2, "One label per pixel", "Where shapes overlap: crosswalk, then bike lane, then sidewalk, then travel lane.", P(835, 517), 0.5],
   ];
-  const gap = 0.3, cw = (CW - 2 * gap) / 3, ch = (CH - 1.0 - gap) / 2;
-  items.forEach((it, i) => {
-    const x = M + (i % 3) * (cw + gap), y = TOP + Math.floor(i / 3) * (ch + gap);
-    card(s, x, y, cw, ch);
-    badge(s, i + 1, x + 0.2, y + 0.2, 0.44, C.text1);
-    text(s, it[0], { x: x + 0.8, y: y + 0.2, w: cw - 1.0, h: 0.44, fontSize: 16, bold: true, valign: "middle" });
-    text(s, it[1], { x: x + 0.2, y: y + 0.78, w: cw - 0.4, h: ch - 0.9, fontSize: 13, color: C.text2 });
+  callouts.forEach((c) => {
+    const [x, i, head, body, tgt, frac] = c, y = iy + i * (ch + cgap), left = x === M;
+    card(s, x, y, lw, ch);
+    text(s, [{ text: head, options: { bold: true, fontSize: 13, breakLine: true } }, { text: body, options: { fontSize: 12, color: C.text2 } }], { x: x + 0.14, y: y + 0.06, w: lw - 0.28, h: ch - 0.12, valign: "middle", paraSpaceAfter: 2 });
+    const x1 = left ? x + lw : x, y1 = y + ch * frac, [x2, y2] = tgt;
+    s.addShape(S.LINE, { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.max(0.001, Math.abs(y2 - y1)), flipH: x2 < x1, flipV: y2 < y1, line: { color: H.dk1, width: 1.75, endArrowType: "triangle" }, objectName: nm("Callout arrow") });
   });
-  const y2 = TOP + 2 * ch + gap + 0.3;
-  darkNote(s, M, y2, CW, BOTTOM - y2, "Map errors become data errors.", "A reversed arrow at Loc 15 flipped its direction labels, and missing bike-lane polygons at Loc 11 hid its bike lane. Both were found and fixed.", 15);
-  s.addNotes("Each design choice in the ROI has a reason. One map per camera, because every view is different. The bottom edge of the box, because that is where the wheels are, and in perspective the rider's body covers lanes they are not riding in; five points along the edge vote. One label per pixel: where shapes overlap, the more specific facility wins, which also makes drawing easy, since I can draw the road across the whole street and the narrow facilities on top. A flow arrow per view, because with or against only means something relative to traffic. The arrow comes from moving cars in the images, not from a map. And only the near side, because the far side is hidden behind traffic. The bottom line: errors in this map go straight into the data. A reversed arrow at location 15 flipped its direction labels, and missing bike-lane polygons at location 11 hid its bike lane. Both were caught and fixed.");
+  const by = iy + ih + 0.15, J = JOIN.R86_second.box;
+  darkNote(s, M, by, CW, BOTTOM - by, "Why it matters:", `the join turns a box at (${J[0]}, ${J[1]})${NDASH}(${J[2]}, ${J[3]}) px into facility = sidewalk. Map errors become data errors: a reversed arrow at Loc 15 and missing bike-lane polygons at Loc 11 were both found and fixed.`, 13);
+  s.addNotes("A detector gives coordinates, not places. The ROI is the small map that turns those coordinates into street facilities, and every part of it has a reason. Three polygons per camera, sidewalk, bike lane and travel lane, because every camera sees the street from its own angle. To decide which facility a rider uses, five points along the bottom edge of the box vote, because that is where the wheels touch the ground. Look at the zoom: in perspective, this rider's body covers the bike lane and the road behind them, but the wheels are on the sidewalk, and all five points say sidewalk. Where shapes overlap, one rule gives each pixel exactly one label. The flow arrow says which way traffic goes here, set from moving cars, not from a map, because with or against only means something relative to traffic. And only the near side is mapped. Errors in this map go straight into the data: a reversed arrow at location 15 and a missing bike lane at location 11 were both caught and fixed.");
 }
 {
   const s = content("Structure", "STRUCTURE", "Direction: movement against the flow arrow");
@@ -766,6 +751,31 @@ const imgH = (w, px, py) => w * py / px;
   text(s, code.map((l, i) => ({ text: l, options: { breakLine: i < code.length - 1 } })), { x: cx + 0.22, y: TOP + 0.2, w: cw - 0.44, h: ih - 0.4, fontFace: "Courier New", fontSize: 12, color: C.background1, valign: "middle" });
   text(s, "configs/locations_new/loc_04.json. Drawn once per view; the arrow follows how vehicles actually move.", { x: cx, y: py - 0.08, w: cw, h: 0.6, fontSize: 13, color: C.text2, valign: "middle" });
   s.addNotes("The stills do not know what a sidewalk is, so I added one small spatial layer per camera. I drew polygons for the sidewalk, the bike lane and the travel lane, and one arrow for the traffic direction in the lane nearest the camera, and saved it as JSON. It is the urban-data equivalent of joining a street-network layer to point data, except the coordinates are in pixels. I set the arrow from how vehicles move in the images, not from a map: an earlier version had one arrow backwards, and it flipped every direction label at that site.");
+}
+{
+  const s = content("Backup", "BACKUP", "Backup: the ROI join, before and after");
+  const J = JOIN.R86_second, [bx1, by1, bx2, by2] = J.box;
+  const iw = 3.65, ih = imgH(iw, 840, 456), g = 0.2;
+  [["roi_zoom_raw.jpg", "What the detector gives"], ["roi_zoom_join.jpg", "Joined with the ROI"]].forEach((f, i) => {
+    const x = M + i * (iw + g);
+    s.addImage({ path: IMG(f[0]), x, y: TOP, w: iw, h: ih, altText: i ? "The same still with the sidewalk, bike lane and travel lane polygons drawn over it and five points along the bottom edge of the box" : "Close-up of a cyclist on the sidewalk with a detection box", objectName: nm("ROI join image") });
+    pill(s, f[1], x + 0.12, TOP + 0.12, 2.3, C.text1, null, 0.34);
+  });
+  const ty = TOP + ih + 0.25, tw = 2 * iw + g;
+  text(s, "THE JOIN ADDS ONE COLUMN TO THE DETECTION ROW", { x: M, y: ty, w: tw, h: 0.3, fontSize: 12, bold: true, color: C.text2, charSpacing: 1.5, valign: "middle" });
+  const votes = J.votes.filter((v) => v === "sidewalk").length;
+  dataTable(s, ["", "img", "x1", "y1", "x2", "y2", "facility"], [["before", "IM_21655.JPG", bx1, by1, bx2, by2, "?"], ["after", "IM_21655.JPG", bx1, by1, bx2, by2, `sidewalk (${votes} of 5 points)`]], { x: M, y: ty + 0.36, w: tw, colW: [0.85, 1.6, 0.62, 0.62, 0.62, 0.62, tw - 4.93], rowH: 0.4, fontSize: 12, align: ["left", "left", "right", "right", "right", "right", "left"] });
+  source(s, "Rider 86, second still. Box read from the review image (about " + String.fromCharCode(177) + "2 px), polygons from loc_04.json.", ty + 0.36 + 1.2 + 0.05);
+  const rx = M + tw + 0.35, rw = CW - tw - 0.35;
+  card(s, rx, TOP, rw, 3.0);
+  text(s, "Three questions the pixels cannot answer", { x: rx + 0.25, y: TOP + 0.15, w: rw - 0.5, h: 0.5, fontSize: 15, bold: true, valign: "middle" });
+  const qs = [["Where is the bike lane in this image?", "the polygons"], ["Which way does traffic go here?", "the flow arrow"], ["Which part of the frame do we study?", "only what the polygons cover"]];
+  qs.forEach((q, i) => {
+    const y = TOP + 0.75 + i * 0.72;
+    text(s, [{ text: q[0], options: { breakLine: true } }, { text: String.fromCharCode(8594) + " " + q[1], options: { bold: true, color: C.accent1 } }], { x: rx + 0.25, y, w: rw - 0.5, h: 0.66, fontSize: 13 });
+  });
+  darkNote(s, rx, TOP + 3.2, rw, BOTTOM - TOP - 3.2, "A spatial join,", "in pixel coordinates: points from the boxes, polygons from the ROI. Without it the boxes are only coordinates.", 14);
+  s.addNotes(`Why do we need a region of interest at all? Because a detector gives coordinates, not places. On the left is what the detector says about rider 86: a box from about x ${bx1} to ${bx2} and y ${by1} to ${by2} pixels. That is all. It does not know where the bike lane is, which way traffic goes, or which part of the frame matters. The ROI answers those three questions. When I join the box to the polygons, the five points along the bottom of the box all fall inside the sidewalk polygon, so the detection row gains one column: facility equals sidewalk. In data terms it is a point-in-polygon spatial join, just in pixel coordinates instead of latitude and longitude. Notice also that the rider's body overlaps the bike lane and the road behind them. That is why the next slide uses the bottom of the box.`);
 }
 {
   const s = content("Backup", "BACKUP", "Backup: six tables, from pixels to places");
