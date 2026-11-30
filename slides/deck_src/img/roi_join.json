@@ -1,0 +1,32 @@
+{
+ "R86_second": {
+  "box": [
+   252,
+   547,
+   331,
+   713
+  ],
+  "votes": [
+   "sidewalk",
+   "sidewalk",
+   "sidewalk",
+   "sidewalk",
+   "sidewalk"
+  ]
+ },
+ "R173_second": {
+  "box": [
+   976,
+   521,
+   1691,
+   1024
+  ],
+  "votes": [
+   null,
+   null,
+   null,
+   "bike_lane",
+   null
+  ]
+ }
+}

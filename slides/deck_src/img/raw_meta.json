@@ -1,0 +1,67 @@
+{
+ "raw_loc17": {
+  "file": "Loc_17.JPG",
+  "dt": "2023:04:04 13:34:43",
+  "make": "Trail camera",
+  "model": "TC09",
+  "fw": "DSPVER:V00.00.17",
+  "w": 1920,
+  "h": 1088,
+  "exposure": 0.0005291005291005291,
+  "fnum": 1.8,
+  "iso": 100,
+  "bytes": 534238
+ },
+ "clock_19": {
+  "file": "Loc_19.JPG",
+  "dt": "2023:03:22 01:54:20",
+  "make": "Trail camera",
+  "model": "TC09",
+  "fw": "DSPVER:V00.00.17",
+  "w": 1920,
+  "h": 1088,
+  "exposure": 0.0004970178926441351,
+  "fnum": 1.8,
+  "iso": 100,
+  "bytes": 499566
+ },
+ "clock_7-2": {
+  "file": "Loc_7-2.JPG",
+  "dt": "2023:03:29 03:31:39",
+  "make": "Trail camera",
+  "model": "TC09",
+  "fw": "DSPVER:V00.00.17",
+  "w": 1920,
+  "h": 1088,
+  "exposure": 0.000390015600624025,
+  "fnum": 1.8,
+  "iso": 100,
+  "bytes": 518307
+ },
+ "clock_22": {
+  "file": "Loc_22.JPG",
+  "dt": "2023:03:25 20:31:17",
+  "make": "Trail camera",
+  "model": "TC09",
+  "fw": "DSPVER:V00.00.17",
+  "w": 1920,
+  "h": 1088,
+  "exposure": 0.0003650967506389193,
+  "fnum": 1.8,
+  "iso": 100,
+  "bytes": 514971
+ },
+ "clock_25": {
+  "file": "Loc_25.JPG",
+  "dt": "2023:03:31 20:51:36",
+  "make": "Trail camera",
+  "model": "TC09",
+  "fw": "DSPVER:V00.00.17",
+  "w": 1920,
+  "h": 1088,
+  "exposure": 0.00046707146193367583,
+  "fnum": 1.8,
+  "iso": 100,
+  "bytes": 497383
+ }
+}
