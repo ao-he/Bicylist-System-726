@@ -30,13 +30,14 @@ const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 pres.title = "Where cyclists ride, and which way: from trail-camera stills to street-level cycling data";
+pres.subject = "URP6295 Urban Data Structure Basics, final project";
 pres.author = "Ao He";
 const C = pres.SchemeColor;
 const S = pres.shapes;
 
 const W = 13.33, M = 0.6, CW = W - 2 * M;
 const TOP = 1.95, BOTTOM = 6.6, CH = BOTTOM - TOP;
-const FOOT = "Ao He  |  Urban Data final project";
+const FOOT = "Ao He  |  URP6295 Urban Data Structure Basics  |  Final project";
 const JOIN = require("./img/roi_join.json");
 const NB = " ", MINUS = "−", LE = "≤", GE = "≥", TIMES = "×", NDASH = "–";
 
@@ -169,10 +170,10 @@ const imgH = (w, px, py) => w * py / px;
   sec("Intro");
   const s = pres.addSlide({ masterName: "TITLE_DARK", sectionTitle: "Intro" });
   s.addImage({ path: IMG("roi_title.jpg"), x: W - 6.1, y: 0, w: 6.1, h: 7.5, altText: "Camera view with the sidewalk, bike lane and travel lane marked as coloured polygons", objectName: "Annotated camera view" });
-  pill(s, "URBAN DATA  |  FINAL PROJECT", M, 1.2, 3.6, C.accent1);
+  pill(s, "URP6295  |  FINAL PROJECT", M, 1.2, 3.0, C.accent1);
   s.addText("Where cyclists ride, and which way", { placeholder: "title" });
   s.addText("Turning 5,094 trail-camera stills into street-level cycling data", { placeholder: "body" });
-  text(s, [{ text: "Ao He", options: { bold: true, breakLine: true } }, { text: "University of Florida" }], { x: M, y: 5.6, w: 6.1, h: 0.8, fontSize: 16, color: C.background2 });
+  text(s, [{ text: "Ao He", options: { bold: true, breakLine: true } }, { text: "University of Florida", options: { breakLine: true } }, { text: "URP6295 Urban Data Structure Basics" }], { x: M, y: 5.45, w: 6.1, h: 1.1, fontSize: 16, color: C.background2 });
   s.addNotes("This project is about data. The raw material is still images from cheap trail cameras on Tempe streets. I will show what that raw data looks like, every step that turns it into a table you can analyse, how I checked that table against a full hand count, and what the data say about where cyclists ride and which way they go.");
 }
 {
