@@ -191,8 +191,8 @@ const imgH = (w, px, py) => w * py / px;
     text(s, t[1], { x: x + 0.3, y: TOP + 1.4, w: tw - 0.6, h: th - 1.55, fontSize: 15, color: C.text2 });
   });
   const y2 = TOP + th + 0.3;
-  darkNote(s, M, y2, CW, BOTTOM - y2, "Building a lane is not the same as using it.", "Agencies spend heavily on bicycle facilities, yet rarely measure where cyclists actually ride or which way they go.", 20);
-  s.addNotes("Why study this? Cities are spending more on bicycle facilities than ever: federal money for bicycle and pedestrian projects is about 1.44 billion dollars a year, nearly double the level before 2021. But building a lane is not the same as people using it. In California, riding on the wrong side of the road is the primary factor in 13.6 percent of serious bicycle crashes, and in one video study 64 percent of cyclists rode outside an available bike lane. So the significance is simple: if we can measure where and which way cyclists ride, at many places and cheaply, cities can see whether their lanes work.");
+  darkNote(s, M, y2, CW, BOTTOM - y2, "Building a lane is not the same as using it.", "Agencies rarely measure where cyclists ride or which way they go. This project gives planners a low-cost screen for places where riding has moved to the sidewalk, before crash records reveal them.", 17);
+  s.addNotes("Why study this? Cities are spending more on bicycle facilities than ever: federal money for bicycle and pedestrian projects is about 1.44 billion dollars a year, nearly double the level before 2021. But building a lane is not the same as people using it. In California, riding on the wrong side of the road is the primary factor in 13.6 percent of serious bicycle crashes, and in one video study 64 percent of cyclists rode outside an available bike lane. So the significance is this: if we can measure where and which way cyclists ride, at many places and cheaply, planners can find the places where riding has moved to the sidewalk and wrong-way riding follows, before crash records reveal them.");
 }
 {
   const s = content("Intro", "RESEARCH BACKGROUND AND QUESTIONS", "Research questions, and the data they need");
@@ -474,8 +474,8 @@ const imgH = (w, px, py) => w * py / px;
     s.addShape(S.LINE, { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.max(0.001, Math.abs(y2 - y1)), flipH: x2 < x1, flipV: y2 < y1, line: { color: H.dk1, width: 1.75, endArrowType: "triangle" }, objectName: nm("Callout arrow") });
   });
   const by = iy + ih + 0.15, J = JOIN.R86_second.box;
-  darkNote(s, M, by, CW, BOTTOM - by, "Why it matters:", `the join turns a box at (${J[0]}, ${J[1]})${NDASH}(${J[2]}, ${J[3]}) px into facility = sidewalk. Map errors become data errors: a reversed arrow at Loc 15 and missing bike-lane polygons at Loc 11 were both found and fixed.`, 13);
-  s.addNotes("The ROI is a small street map per camera that turns pixels into places. In data terms it is a spatial join: points from the boxes, polygons from the map. Five points on the bottom edge of each box vote, because that is where the wheels are. Here the rider's body covers the bike lane and the road, but all five points are on the sidewalk. Errors in this map go straight into the data, as at locations 15 and 11, which I found and fixed.");
+  darkNote(s, M, by, CW, BOTTOM - by, "Why it matters:", `the join turns a box at (${J[0]}, ${J[1]})${NDASH}(${J[2]}, ${J[3]}) px into facility = sidewalk. Map errors become data errors, so every map was re-checked against street imagery; one camera missing its bike-lane polygons (the lane is not painted green) was corrected.`, 13);
+  s.addNotes("The ROI is a small street map per camera that turns pixels into places. In data terms it is a spatial join: points from the boxes, polygons from the map. Five points on the bottom edge of each box vote, because that is where the wheels are. Here the rider's body covers the bike lane and the road, but all five points are on the sidewalk. Errors in this map go straight into the data, so I re-checked every map against street imagery and corrected one that was missing its bike lane.");
 }
 {
   const s = content("Output", "OUTPUT", "Data model: six tables, their units and keys");
@@ -670,8 +670,8 @@ const imgH = (w, px, py) => w * py / px;
   const rx = M + lw + 0.35, rw = CW - lw - 0.35, sg = 0.2, sh = (CH - 2 * sg) / 3;
   statCard(s, rx, TOP, rw, sh, "0.87", "rank correlation, sidewalk share vs wrong-way rate", "16 cameras with 10+ events", C.accent2, 1.25);
   statCard(s, rx, TOP + sh + sg, rw, sh, "0.79", "the same in an independent dataset", "TBAG 2024 volunteer count, 16 intersections", C.accent3, 1.25);
-  darkNote(s, rx, TOP + 2 * (sh + sg), rw, sh, "Measured behaviour,", "not violations: rider age and exemptions cannot be read from a still.", 13);
-  s.addNotes("With the data built and checked, the answer is short. In the bike lane, 4.6 percent of riders went against traffic; on the sidewalk, 49.6 percent, close to a coin flip. The more sidewalk riding at a location, the more wrong-way riding, with a rank correlation of 0.87, and an independent dataset shows 0.79. The photos show the three location types the shares give: nine bike-lane, six sidewalk and four mixed.");
+  darkNote(s, rx, TOP + 2 * (sh + sg), rw, sh, "From my hand count of 1,943 events.", "Measured behaviour, not violations: rider age cannot be read from a still.", 12);
+  s.addNotes("With the data built and checked, the answer is short. In the bike lane, 4.6 percent of riders went against traffic; on the sidewalk, 49.6 percent, close to a coin flip. These numbers come from my hand count, not the pipeline. The more sidewalk riding at a location, the more wrong-way riding, with a rank correlation of 0.87, and an independent dataset shows 0.79. So wrong-way riding is mainly a facility-use problem. The photos show the three location types the shares give: nine bike-lane, six sidewalk and four mixed.");
 }
 {
   sec("Close");
