@@ -302,6 +302,27 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes("The data come from motion-triggered trail cameras that an Arizona State University project placed at 25 locations in Tempe, from January to April 2023. Some cameras were moved, which gives 29 deployments. I set ten aside: six face a street crossing, where direction is not defined, three could not be annotated, and one has no usable photos. That leaves 19 deployments at 17 locations, the blue markers.");
 }
 {
+  const s = content("Intro", "THE ANNOTATION LAYER", "What is an ROI? A map on each camera view");
+  const iw = 7.3, ih = iw * 1088 / 1920;
+  s.addImage({ path: IMG("roi.jpg"), x: M, y: TOP, w: iw, h: ih, altText: "Camera view at Loc 04 with the ROI drawn on it: sidewalk in blue, bike lane in green, travel lane in red, and a black arrow for the direction of traffic", objectName: "ROI example" });
+  [["Sidewalk", 0.13, 0.80, C.accent2], ["Bike lane", 0.40, 0.84, C.accent1], ["Travel lane", 0.70, 0.70, C.accent3], ["Traffic direction", 0.20, 0.43, C.text1]].forEach((p) => {
+    const w = p[0].length > 12 ? 1.75 : 1.25;
+    pill(s, p[0], M + p[1] * iw, TOP + p[2] * ih, w, p[3], null, 0.32);
+  });
+  text(s, "Loc 04, drawn once on the camera's own view. 19 cameras, 19 maps.", { x: M, y: TOP + ih + 0.06, w: iw, h: 0.28, fontSize: 11, color: C.text2, valign: "middle" });
+  const rx = M + iw + 0.3, rw = CW - iw - 0.3, h1 = 1.55;
+  card(s, rx, TOP, rw, h1);
+  text(s, [{ text: "ROI = region of interest", options: { bold: true, fontSize: 15, breakLine: true } }, { text: "Three shapes mark where the sidewalk, bike lane and travel lane are in the picture. One arrow marks which way traffic goes, set from moving cars.", options: { fontSize: 12, color: C.text2 } }], { x: rx + 0.2, y: TOP + 0.06, w: rw - 0.4, h: h1 - 0.12, valign: "middle", paraSpaceAfter: 3 });
+  const y2 = TOP + h1 + 0.18, h2 = 1.95;
+  card(s, rx, y2, rw, h2, C.text1);
+  const code = ['loc_04.json', '{ "location_id": "loc_04",', '  "rois": {', '    "sidewalk":  13 points,', '    "bike_lane": 10 points,', '    "roadway":   10 points },', '  "flow": arrow (525,587) to (1357,873) }'];
+  text(s, code.map((l, i) => ({ text: l, options: { breakLine: i < code.length - 1, color: i === 0 ? C.accent5 : C.background1, bold: i === 0 } })), { x: rx + 0.2, y: y2 + 0.08, w: rw - 0.4, h: h2 - 0.16, fontSize: 11, fontFace: "Courier New", valign: "middle" });
+  const y3 = y2 + h2 + 0.18;
+  card(s, rx, y3, rw, BOTTOM - y3);
+  text(s, [{ text: "Why: ", options: { bold: true, color: C.accent1 } }, { text: "a computer sees only pixels. The ROI turns a pixel into a place, and a movement into with or against traffic.", options: { color: C.text1 } }], { x: rx + 0.2, y: y3 + 0.04, w: rw - 0.4, h: BOTTOM - y3 - 0.08, fontSize: 12, valign: "middle" });
+  s.addNotes("Before the workflow, one more thing I made by hand: the ROI, or region of interest. For each camera I drew three shapes on its own view: where the sidewalk is, in blue, the bike lane, in green, and the travel lane, in red. The black arrow is the direction of traffic, which I set by watching the cars. The file behind it is small: a list of points for each shape and two points for the arrow. Why do we need it? A computer only sees pixels. This map is what turns a pixel into a place, and a movement into with or against traffic.");
+}
+{
   const s = content("Intro", "ROADMAP", "Workflow: seven steps, in the order of this talk");
   const steps = [
     ["INPUT", "Index the raw stills and their EXIF time.", "capture_index.csv", "an image"],
@@ -365,60 +386,6 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes("Here is the workflow on one real rider at location 4. One: the detector draws a box around the bicycle, which is only pixel coordinates. Two: my street map laid over the photo puts all five points under the box on the sidewalk. Three: a second photo three seconds later shows the same clothes, so it is one rider. Four: the rider moves in pink, traffic flows in orange, opposite ways, so this is wrong-way riding. Five: all of that becomes one row of data. The pipeline does this for every rider: 1,823 rows from 5,094 photos.");
 }
 {
-  const s = content("Input", "INPUT", "Timeline: when each camera was recording");
-  const daily = RO.deckData("capture_daily_new.csv");
-  const span = RO.deckData("capture_span_new.csv");
-  const order = { BL: 0, SW: 1, MX: 2 };
-  let rows = DATA.rows.slice().sort((a, b) => order[a.type] - order[b.type] || b.total - a.total).map((r) => "loc_" + r.loc);
-  let d0 = new Date(Date.UTC(2023, 0, 1)), d1 = new Date(Date.UTC(2023, 4, 1));
-  const byLoc = {};
-  if (daily && span) {
-    daily.forEach((r) => { (byLoc[r.location] = byLoc[r.location] || []).push({ d: new Date(r.date + "T00:00:00Z"), n: +r.images }); });
-    const firsts = span.filter((r) => r.first).map((r) => new Date(r.first.slice(0, 10) + "T00:00:00Z"));
-    const lasts = span.filter((r) => r.last).map((r) => new Date(r.last.slice(0, 10) + "T00:00:00Z"));
-    const mn = new Date(Math.min(...firsts)), mx = new Date(Math.max(...lasts));
-    d0 = new Date(Date.UTC(mn.getUTCFullYear(), mn.getUTCMonth(), 1));
-    d1 = new Date(Date.UTC(mx.getUTCFullYear(), mx.getUTCMonth() + 1, 1));
-    const first = Object.fromEntries(span.map((r) => [r.location, r.first]));
-    rows = rows.filter((l) => first[l]).sort((a, b) => first[a].localeCompare(first[b]));
-  }
-  const day = 86400000, nDays = (d1 - d0) / day;
-  const lx = M, lw = 1.0, tx = M + lw + 0.1, tw = CW - lw - 0.1;
-  const ry0 = TOP + 0.05, rh = 0.198, n = rows.length;
-  const X = (d) => tx + tw * ((d - d0) / day) / nDays;
-  // month grid
-  for (let d = new Date(d0); d <= d1; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) {
-    s.addShape(S.LINE, { x: X(d), y: ry0, w: 0, h: n * rh, line: { color: "DDE3E1", width: 0.75 }, objectName: nm("Month line") });
-    if (d < d1) {
-      const nxt = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
-      text(s, d.toLocaleString("en-US", { month: "long", timeZone: "UTC" }) + " " + d.getUTCFullYear(), { x: X(d), y: ry0 + n * rh + 0.05, w: X(nxt) - X(d), h: 0.28, fontSize: 12, color: C.text2, align: "center", valign: "middle" });
-    }
-  }
-  const maxN = daily ? Math.max(...daily.map((r) => +r.images)) : 1;
-  rows.forEach((loc, i) => {
-    const y = ry0 + i * rh;
-    text(s, "Loc " + loc.replace("loc_", ""), { x: lx, y, w: lw, h: rh, fontSize: 11, color: C.text2, valign: "middle" });
-    s.addShape(S.RECTANGLE, { x: tx, y: y + 0.035, w: tw, h: rh - 0.07, fill: { color: C.background2 }, line: { type: "none" }, objectName: nm("Track") });
-    (byLoc[loc] || []).forEach((p) => {
-      s.addShape(S.RECTANGLE, { x: X(p.d), y: y + 0.035, w: Math.max(0.02, tw / nDays), h: rh - 0.07, fill: { color: C.accent1, transparency: Math.round(80 * (1 - p.n / maxN)) }, line: { type: "none" }, objectName: nm("Day") });
-    });
-  });
-  const by = ry0 + n * rh + 0.4;
-  if (daily && span) {
-    const imgs = span.reduce((a, r) => a + +r.images, 0);
-    const days = new Set(daily.map((r) => r.date)).size;
-    source(s, `Each row is one camera deployment; darker = more images that day. ${RO.fmt(imgs)} images over ${days} calendar days. Source: outputs_new/deck_data/capture_daily_new.csv (EXIF dates).`, by);
-  } else {
-    s.addShape(S.ROUNDED_RECTANGLE, { x: tx + tw * 0.12, y: ry0 + n * rh * 0.28, w: tw * 0.76, h: n * rh * 0.44, rectRadius: 0.08, fill: { color: C.accent3 }, line: { type: "none" }, objectName: "Data needed banner" });
-    text(s, [
-      { text: "Real capture dates go here", options: { bold: true, fontSize: 18, breakLine: true } },
-      { text: "Run scripts/export_deck_data_new.py where outputs_new/ lives, then add outputs_new/deck_data/ to the repo.", options: { fontSize: 14 } },
-    ], { x: tx + tw * 0.12 + 0.3, y: ry0 + n * rh * 0.28, w: tw * 0.76 - 0.6, h: n * rh * 0.44, color: C.background1, valign: "middle", align: "center" });
-    source(s, "Each row will be one camera deployment, shaded by images per day. Study window from the paper: January to April 2023.", by);
-  }
-  s.addNotes("This is the time dimension of the raw data. Each row is one camera deployment, and the shading shows how many images it took each day, darker meaning more. It tells you when each place was observed and for how long, which matters when you compare places: a camera that ran for a week and one that ran for a month are not directly comparable in raw counts, which is why I compare shares and rates, not totals.");
-}
-{
   const s = content("Clean", "CLEAN", "Raw to clean: what is removed, and why");
   const stg = RO.deckData("stage_counts_new.csv");
   const sum = (k) => (stg ? RO.fmt(stg.reduce((a, r) => a + +r[k], 0)) : null);
@@ -446,7 +413,7 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes("Cleaning works on the box table, in order, and every step has a reason and an audit file. Images outside the study window go first, 29 at location 8. Then duplicate boxes on one bicycle. Then parked bicycles, which a motion camera photographs again whenever someone walks past. Then fixed false positives, like tree leaves at night at location 10, 56 boxes. One step adds rows back: a rider found in one still of a pair is searched for again in the other. The result is the clean box table.");
 }
 {
-  const s = content("Structure", "STRUCTURE", "The ROI: a street map that turns pixels into places");
+  const s = content("Structure", "STRUCTURE", "The ROI join: how a box gets its facility");
   const G = require("./img/roi_annot.json"), [IW, IH] = G.img, sh = G.y_shift;
   const lw = 2.3, g = 0.17, iw = 7.2, ih = imgH(iw, IW, IH), ix = M + lw + g, iy = TOP;
   s.addImage({ path: IMG("roi_annot.jpg"), x: ix, y: iy, w: iw, h: ih, altText: "Loc 04 camera view with the sidewalk, bike lane and travel lane polygons, the traffic flow arrow, and a cyclist on the sidewalk with a detection box and five points along its bottom edge", objectName: "Annotated ROI view" });
@@ -475,7 +442,7 @@ const imgH = (w, px, py) => w * py / px;
   });
   const by = iy + ih + 0.15, J = JOIN.R86_second.box;
   darkNote(s, M, by, CW, BOTTOM - by, "Why it matters:", `the join turns a box at (${J[0]}, ${J[1]})${NDASH}(${J[2]}, ${J[3]}) px into facility = sidewalk. Map errors become data errors, so every map was re-checked against street imagery; one camera missing its bike-lane polygons (the lane is not painted green) was corrected.`, 13);
-  s.addNotes("The ROI is a small street map per camera that turns pixels into places. In data terms it is a spatial join: points from the boxes, polygons from the map. Five points on the bottom edge of each box vote, because that is where the wheels are. Here the rider's body covers the bike lane and the road, but all five points are on the sidewalk. Errors in this map go straight into the data, so I re-checked every map against street imagery and corrected one that was missing its bike lane.");
+  s.addNotes("Now the ROI from the start of the talk is used. In data terms it is a spatial join: points from the boxes, polygons from the map. Five points on the bottom edge of each box vote, because that is where the wheels are. Here the rider's body covers the bike lane and the road, but all five points are on the sidewalk. Errors in this map go straight into the data, so I re-checked every map against street imagery and corrected one that was missing its bike lane.");
 }
 {
   const s = content("Output", "OUTPUT", "Data model: six tables, their units and keys");
@@ -694,6 +661,60 @@ const imgH = (w, px, py) => w * py / px;
   text(s, "Questions?", { x: M, y: TOP + ch + 0.35, w: 6, h: 0.7, fontSize: 30, bold: true, color: C.background1, valign: "middle" });
   text(s, "aohe@ufl.edu", { x: M + 6, y: TOP + ch + 0.35, w: CW - 6, h: 0.7, fontSize: 16, color: C.background2, align: "right", valign: "middle" });
   s.addNotes("Three takeaways. One: the data structure of this project is a change of unit, from image to box to rider event to camera, with a defined key at every step. Two: check keys before joins. The same camera was written four ways, and only after normalising did the join match 19 of 19. Three: the data say wrong-way riding is a sidewalk story, and an independent dataset agrees. Thank you.");
+}
+{
+  const s = content("Backup", "BACKUP", "Backup: timeline, when each camera was recording");
+  const daily = RO.deckData("capture_daily_new.csv");
+  const span = RO.deckData("capture_span_new.csv");
+  const order = { BL: 0, SW: 1, MX: 2 };
+  let rows = DATA.rows.slice().sort((a, b) => order[a.type] - order[b.type] || b.total - a.total).map((r) => "loc_" + r.loc);
+  let d0 = new Date(Date.UTC(2023, 0, 1)), d1 = new Date(Date.UTC(2023, 4, 1));
+  const byLoc = {};
+  if (daily && span) {
+    daily.forEach((r) => { (byLoc[r.location] = byLoc[r.location] || []).push({ d: new Date(r.date + "T00:00:00Z"), n: +r.images }); });
+    const firsts = span.filter((r) => r.first).map((r) => new Date(r.first.slice(0, 10) + "T00:00:00Z"));
+    const lasts = span.filter((r) => r.last).map((r) => new Date(r.last.slice(0, 10) + "T00:00:00Z"));
+    const mn = new Date(Math.min(...firsts)), mx = new Date(Math.max(...lasts));
+    d0 = new Date(Date.UTC(mn.getUTCFullYear(), mn.getUTCMonth(), 1));
+    d1 = new Date(Date.UTC(mx.getUTCFullYear(), mx.getUTCMonth() + 1, 1));
+    const first = Object.fromEntries(span.map((r) => [r.location, r.first]));
+    rows = rows.filter((l) => first[l]).sort((a, b) => first[a].localeCompare(first[b]));
+  }
+  const day = 86400000, nDays = (d1 - d0) / day;
+  const lx = M, lw = 1.0, tx = M + lw + 0.1, tw = CW - lw - 0.1;
+  const ry0 = TOP + 0.05, rh = 0.198, n = rows.length;
+  const X = (d) => tx + tw * ((d - d0) / day) / nDays;
+  // month grid
+  for (let d = new Date(d0); d <= d1; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) {
+    s.addShape(S.LINE, { x: X(d), y: ry0, w: 0, h: n * rh, line: { color: "DDE3E1", width: 0.75 }, objectName: nm("Month line") });
+    if (d < d1) {
+      const nxt = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
+      text(s, d.toLocaleString("en-US", { month: "long", timeZone: "UTC" }) + " " + d.getUTCFullYear(), { x: X(d), y: ry0 + n * rh + 0.05, w: X(nxt) - X(d), h: 0.28, fontSize: 12, color: C.text2, align: "center", valign: "middle" });
+    }
+  }
+  const maxN = daily ? Math.max(...daily.map((r) => +r.images)) : 1;
+  rows.forEach((loc, i) => {
+    const y = ry0 + i * rh;
+    text(s, "Loc " + loc.replace("loc_", ""), { x: lx, y, w: lw, h: rh, fontSize: 11, color: C.text2, valign: "middle" });
+    s.addShape(S.RECTANGLE, { x: tx, y: y + 0.035, w: tw, h: rh - 0.07, fill: { color: C.background2 }, line: { type: "none" }, objectName: nm("Track") });
+    (byLoc[loc] || []).forEach((p) => {
+      s.addShape(S.RECTANGLE, { x: X(p.d), y: y + 0.035, w: Math.max(0.02, tw / nDays), h: rh - 0.07, fill: { color: C.accent1, transparency: Math.round(80 * (1 - p.n / maxN)) }, line: { type: "none" }, objectName: nm("Day") });
+    });
+  });
+  const by = ry0 + n * rh + 0.4;
+  if (daily && span) {
+    const imgs = span.reduce((a, r) => a + +r.images, 0);
+    const days = new Set(daily.map((r) => r.date)).size;
+    source(s, `Each row is one camera deployment; darker = more images that day. ${RO.fmt(imgs)} images over ${days} calendar days. Source: outputs_new/deck_data/capture_daily_new.csv (EXIF dates).`, by);
+  } else {
+    s.addShape(S.ROUNDED_RECTANGLE, { x: tx + tw * 0.12, y: ry0 + n * rh * 0.28, w: tw * 0.76, h: n * rh * 0.44, rectRadius: 0.08, fill: { color: C.accent3 }, line: { type: "none" }, objectName: "Data needed banner" });
+    text(s, [
+      { text: "Real capture dates go here", options: { bold: true, fontSize: 18, breakLine: true } },
+      { text: "Run scripts/export_deck_data_new.py where outputs_new/ lives, then add outputs_new/deck_data/ to the repo.", options: { fontSize: 14 } },
+    ], { x: tx + tw * 0.12 + 0.3, y: ry0 + n * rh * 0.28, w: tw * 0.76 - 0.6, h: n * rh * 0.44, color: C.background1, valign: "middle", align: "center" });
+    source(s, "Each row will be one camera deployment, shaded by images per day. Study window from the paper: January to April 2023.", by);
+  }
+  s.addNotes("This is the time dimension of the raw data. Each row is one camera deployment, and the shading shows how many images it took each day, darker meaning more. It tells you when each place was observed and for how long, which matters when you compare places: a camera that ran for a week and one that ran for a month are not directly comparable in raw counts, which is why I compare shares and rates, not totals.");
 }
 {
   const s = content("Backup", "BACKUP", "Backup: what goes in, what comes out");
