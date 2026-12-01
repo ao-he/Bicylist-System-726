@@ -650,11 +650,9 @@ const imgH = (w, px, py) => w * py / px;
 {
   sec("Close");
   const s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "Close" });
-  s.addText("THANK YOU", { placeholder: "body" });
-  s.addText("Questions?", { placeholder: "title" });
-  s.addImage({ path: IMG("closing.jpg"), x: M, y: TOP, w: CW, h: 3.6, altText: "Camera view with the sidewalk, bike lane and travel lane marked", objectName: "Closing image" });
-  text(s, "Ao He  |  aohe@ufl.edu", { x: M, y: TOP + 3.85, w: CW, h: 0.5, fontSize: 18, color: C.background2, valign: "middle" });
-  s.addNotes("That's all from me. Thank you, and I'm happy to take any questions.");
+  text(s, "Thank you", { x: M, y: 2.6, w: CW, h: 1.4, fontSize: 60, bold: true, fontFace: "+mj-lt", color: C.background1, align: "center", valign: "middle" });
+  text(s, "Ao He  |  aohe@ufl.edu", { x: M, y: 4.1, w: CW, h: 0.5, fontSize: 18, color: C.background2, align: "center", valign: "middle" });
+  s.addNotes("That's all from me. Thank you!");
 }
 {
   const s = content("Backup", "BACKUP", "Backup: timeline, when each camera was recording");
