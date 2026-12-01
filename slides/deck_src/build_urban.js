@@ -649,8 +649,10 @@ const imgH = (w, px, py) => w * py / px;
 }
 {
   sec("Close");
-  const s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "Close" });
-  text(s, "Thank you", { x: M, y: 3.05, w: CW, h: 1.4, fontSize: 60, bold: true, fontFace: "+mj-lt", color: C.background1, align: "center", valign: "middle" });
+  const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Close" });
+  text(s, "Thank you", { x: M, y: 3.05, w: CW, h: 1.4, fontSize: 60, bold: true, fontFace: "+mj-lt", color: C.text1, align: "center", valign: "middle" });
+  s.addShape(S.RECTANGLE, { x: 0, y: 6.75, w: 13.333, h: 0.75, fill: { color: C.background1 }, line: { type: "none" }, objectName: "Footer cover" });
+  s.slideNumber = null;
   s.addNotes("That's all from me. Thank you!");
 }
 {
