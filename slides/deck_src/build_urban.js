@@ -457,51 +457,60 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes("Now I use the ROI. Which part of the street is this rider on? Step one: use the bottom of the box, because that's where the wheels are. Step two: five points on that edge check the map. Step three: majority wins. Here, all five are on the sidewalk. So the ROI adds a new column, facility, to the table. That's a spatial join.");
 }
 {
-  const s = content("Output", "OUTPUT", "Data model: six tables, their units and keys");
-  const T = RO.TOTALS;
-  const top = [
-    ["capture_index.csv", "an image", "location, img", RO.fmt(T.img) + " rows", "raw_17.jpg"],
-    ["detections_riders.csv", "a clean bicycle box", "location, img, box", "rider_id links up", "roi_zoom_raw.jpg"],
-    ["riders.csv", "a rider event", "location, rider_id", RO.fmt(T.ev) + " rows", "r86_pair.jpg"],
-    ["all_locations_summary.csv", "a camera", "location", "19 rows", "roi.jpg"],
+  const s = content("Output", "OUTPUT", "Data model: from pixels to places");
+  const n = 6, g = 0.34, cw = (CW - (n - 1) * g) / n, vh = 0.78, ch = 2.72, y = TOP;
+  const Z = (t) => t.replace(/_/g, "_​");
+  const T = [
+    ["INPUT", "Raw stills", "JPEG + EXIF", "no table yet", RO.fmt(RO.TOTALS.img) + " images", ["img", "raw_17.jpg"], true],
+    ["INPUT", "capture_index.csv", "an image", "location, img", RO.fmt(RO.TOTALS.img) + " rows", ["code", "IM_21654  15:54:23\nIM_21655  15:54:26"]],
+    ["DETECT", "detections_raw.csv", "a bicycle box", "location, img, box", "before cleaning", ["img", "roi_zoom_raw.jpg"]],
+    ["CLEAN", "detections_riders.csv", "a clean box", "+ rider_id, facility", "after cleaning", ["code", "box 252,547,331,713\nrider 86, sidewalk"]],
+    ["STRUCTURE", "riders.csv", "a rider event", "location, rider_id", RO.fmt(RO.TOTALS.ev) + " rows", ["img", "r86_pair.jpg"]],
+    ["OUTPUT", "all_locations_summary.csv", "a camera", "location", "19 rows", ["img", "roi.jpg"], true],
   ];
-  const gap = 0.62, bw = (CW - 3 * gap) / 4, y = TOP;
-  const boxAt = (b, x, yy, fill, dark, bh) => {
-    card(s, x, yy, bw, bh, fill);
-    let o = 0.1;
-    if (b[4]) { s.addImage({ path: IMG(b[4]), x: x + 0.12, y: yy + 0.12, w: bw - 0.24, h: 0.75, sizing: { type: "cover", w: bw - 0.24, h: 0.75 }, altText: "Example of one row: " + b[1], objectName: nm("Row example") }); o = 0.95; }
-    text(s, b[0].replace(/_/g, "_\u200B"), { x: x + 0.15, y: yy + o, w: bw - 0.3, h: 0.42, fontSize: 12, bold: true, fontFace: "Courier New", color: dark ? C.accent5 : C.accent6, valign: "middle" });
-    text(s, [{ text: "one row = ", options: { color: dark ? C.background2 : C.text2 } }, { text: b[1], options: { bold: true, color: dark ? C.background1 : C.text1 } }], { x: x + 0.15, y: yy + o + 0.43, w: bw - 0.3, h: 0.32, fontSize: 13, valign: "middle" });
-    text(s, [{ text: "key  ", options: { color: dark ? C.background2 : C.text2 } }, { text: b[2], options: { fontFace: "Courier New", color: dark ? C.background1 : C.text1 } }], { x: x + 0.15, y: yy + o + 0.76, w: bw - 0.3, h: 0.3, fontSize: 12, valign: "middle" });
-    text(s, b[3], { x: x + 0.15, y: yy + bh - 0.38, w: bw - 0.3, h: 0.3, fontSize: 13, bold: true, color: dark ? C.background1 : C.accent1, valign: "middle" });
-  };
-  const bh = 2.5;
-  top.forEach((b, i) => {
-    const x = M + i * (bw + gap);
-    boxAt(b, x, y, i === 3 ? C.text1 : C.background2, i === 3, bh);
-    if (i < 3) {
-      s.addShape(S.LINE, { x: x + bw + 0.05, y: y + bh / 2, w: gap - 0.1, h: 0, line: { color: H.dk2, width: 1.5, endArrowType: "triangle" }, objectName: nm("Relation") });
-      text(s, ["1 : N", "N : 1", "N : 1"][i], { x: x + bw, y: y + bh / 2 - 0.42, w: gap, h: 0.3, fontSize: 12, bold: true, color: C.text2, align: "center", valign: "middle" });
+  const rel = ["1 : 1", "1 : N", "filter", "N : 1", "N : 1"];
+  const X = (i) => M + i * (cw + g);
+  T.forEach((t, i) => {
+    const x = X(i), dark = !!t[6], last = i === n - 1;
+    const fill = last ? C.accent1 : (i === 0 ? C.text1 : C.background2);
+    card(s, x, y, cw, ch, fill);
+    const vx = x + 0.1, vy = y + 0.1, vw = cw - 0.2;
+    if (t[5][0] === "img") {
+      s.addImage({ path: IMG(t[5][1]), x: vx, y: vy, w: vw, h: vh, sizing: { type: "cover", w: vw, h: vh }, altText: "Example of one row of " + t[1], objectName: nm("Row example") });
+    } else {
+      s.addShape(S.RECTANGLE, { x: vx, y: vy, w: vw, h: vh, fill: { color: C.text1 }, line: { type: "none" }, objectName: nm("Row example") });
+      text(s, t[5][1], { x: vx + 0.06, y: vy, w: vw - 0.12, h: vh, fontSize: 9, fontFace: "Courier New", color: C.background1, valign: "middle", margin: 0 });
+    }
+    const on = dark ? C.background1 : C.text1, sub = dark ? C.background2 : C.text2, stage = dark ? C.accent5 : C.accent1;
+    text(s, t[0], { x: x + 0.12, y: y + vh + 0.16, w: cw - 0.24, h: 0.24, fontSize: 9, bold: true, color: stage, charSpacing: 1, valign: "middle", margin: 0 });
+    text(s, Z(t[1]), { x: x + 0.12, y: y + vh + 0.42, w: cw - 0.24, h: 0.48, fontSize: 11, bold: true, fontFace: "Courier New", color: on, valign: "top", margin: 0 });
+    text(s, i === 0 ? [{ text: t[2], options: { bold: true, color: on } }] : [{ text: "one row = ", options: { color: sub } }, { text: t[2], options: { bold: true, color: on } }], { x: x + 0.12, y: y + vh + 0.92, w: cw - 0.24, h: 0.3, fontSize: 11, valign: "middle", margin: 0 });
+    text(s, i === 0 ? [{ text: t[3], options: { color: sub } }] : [{ text: "key  ", options: { color: sub } }, { text: t[3], options: { fontFace: "Courier New", color: on } }], { x: x + 0.12, y: y + vh + 1.22, w: cw - 0.24, h: 0.3, fontSize: 10, valign: "middle", margin: 0 });
+    text(s, t[4], { x: x + 0.12, y: y + ch - 0.4, w: cw - 0.24, h: 0.3, fontSize: 13, bold: true, color: dark ? C.background1 : C.accent1, valign: "middle", margin: 0 });
+    if (i < n - 1) {
+      const ax = x + cw + 0.03, ay = y + vh + 0.75;
+      text(s, rel[i], { x: x + cw - 0.05, y: ay - 0.34, w: g + 0.1, h: 0.28, fontSize: 9, bold: true, color: C.text2, align: "center", valign: "middle", margin: 0 });
+      s.addShape(S.LINE, { x: ax, y: ay, w: g - 0.06, h: 0, line: { color: H.dk2, width: 1.5, endArrowType: "triangle" }, objectName: nm("Flow arrow") });
     }
   });
-  const y2 = y + bh + 0.5, sx = M + 3 * (bw + gap), bh2 = BOTTOM - y2;
-  const side = [
-    ["loc_XX.json (ROI)", "a camera's street map", "location_id", "19 files", M + 2 * (bw + gap), "joined in for facility and direction"],
-    ["manual_counts_new.csv", "a camera", "loc = \"04\"", "19 rows", sx, "joined 1 : 1 to check the output"],
-  ];
-  side.forEach((b) => {
-    boxAt(b.slice(0, 4), b[4], y2, C.background2, false, bh2);
-    s.addShape(S.LINE, { x: b[4] + bw / 2, y: y + bh + 0.05, w: 0, h: 0.4, line: { color: H.dk2, width: 1.5, dashType: "dash", beginArrowType: "triangle" }, objectName: nm("Join") });
-    text(s, b[5], { x: b[4] + bw / 2 + 0.08, y: y + bh + 0.04, w: bw / 2 + gap - 0.1, h: 0.44, fontSize: 11, color: C.text2, valign: "middle" });
-  });
-  card(s, M, y2, 2 * bw + gap, bh2, C.background2);
-  text(s, [
-    { text: "How to read it", options: { bold: true, fontSize: 14, breakLine: true } },
-    { text: "Each arrow is a grouping: many boxes per image, many boxes per rider, many riders per camera. The dashed tables join on the camera. ", options: { fontSize: 12, color: C.text2 } },
-    { text: "location", options: { fontSize: 12, fontFace: "Courier New", bold: true } },
-    { text: " comes from the folder name, not from the files.", options: { fontSize: 12, color: C.text2 } },
-  ], { x: M + 0.25, y: y2 + 0.06, w: 2 * bw + gap - 0.5, h: bh2 - 0.12, valign: "middle", paraSpaceAfter: 2 });
-  s.addNotes("Now all the tables together. Top row, left to right: photos, boxes, riders, cameras. Each arrow means many to one: many boxes become one rider, many riders become one camera. The small pictures show what one row looks like. Below, two more tables join on the camera: the ROI files and my hand count.");
+  const y2 = y + ch + 0.5, h2 = BOTTOM - y2;
+  const side = (i, span, title, body, foot, up, upLabel) => {
+    const x = X(i), w = span * cw + (span - 1) * g;
+    card(s, x, y2, w, h2);
+    text(s, [{ text: title, options: { bold: true, fontSize: 12, fontFace: "Courier New", color: C.accent6, breakLine: true } }, { text: body, options: { fontSize: 11, color: C.text2 } }], { x: x + 0.12, y: y2 + 0.08, w: w - 0.24, h: h2 - 0.48, valign: "top", paraSpaceAfter: 3, margin: 0 });
+    if (foot) text(s, foot, { x: x + 0.12, y: y2 + h2 - 0.38, w: w - 0.24, h: 0.3, fontSize: 12, bold: true, color: C.accent1, valign: "middle", margin: 0 });
+    if (up !== undefined) {
+      const lx = X(up) + cw / 2;
+      s.addShape(S.LINE, { x: lx, y: y + ch + 0.05, w: 0, h: 0.4, line: { color: H.dk2, width: 1.5, dashType: "dash", beginArrowType: "triangle" }, objectName: nm("Join") });
+      text(s, upLabel, { x: lx + 0.06, y: y + ch + 0.06, w: cw + g, h: 0.38, fontSize: 9, color: C.text2, valign: "middle", margin: 0 });
+    }
+  };
+  card(s, X(0), y2, 2 * cw + g, h2);
+  text(s, [{ text: "How to read it", options: { bold: true, fontSize: 12, breakLine: true } }, { text: "Left to right, one row covers more: image, box, rider, camera. ", options: { fontSize: 11, color: C.text2 } }, { text: "location", options: { fontSize: 11, fontFace: "Courier New", bold: true } }, { text: " comes from the folder name, not the files.", options: { fontSize: 11, color: C.text2 } }], { x: X(0) + 0.12, y: y2 + 0.08, w: 2 * cw + g - 0.24, h: h2 - 0.16, valign: "top", paraSpaceAfter: 3, margin: 0 });
+  side(2, 2, "audit files", "stationary_objects, excluded_zone_dets, second_pass_dets: every box removed or added.", null, 3, "written alongside");
+  side(4, 1, "loc_XX.json", "ROI: one street map per camera", "19 files", 4, "joined in");
+  side(5, 1, "manual_counts", "my hand count, one row per camera", "19 rows", 5, "joined 1 : 1");
+  s.addNotes("These tables make up our data model. Read it left to right. The first is our raw data: the photos, and an index with one row per photo. Next, we detect the cyclists, one row per bike box, and clean those boxes; every box removed or added goes into an audit file, at the bottom. Then we link the boxes into riders, and the ROI tells us which part of the street each rider is on and which way they go. Finally, we group the riders by camera, and check them against my hand count.");
 }
 {
   const s = content("Output", "OUTPUT", "Table contract: riders.csv");
@@ -1106,38 +1115,6 @@ const imgH = (w, px, py) => w * py / px;
   });
   darkNote(s, rx, TOP + 3.2, rw, BOTTOM - TOP - 3.2, "A spatial join,", "in pixel coordinates: points from the boxes, polygons from the ROI. Without it the boxes are only coordinates.", 14);
   s.addNotes(`Why do we need a region of interest at all? Because a detector gives coordinates, not places. On the left is what the detector says about rider 86: a box from about x ${bx1} to ${bx2} and y ${by1} to ${by2} pixels. That is all. It does not know where the bike lane is, which way traffic goes, or which part of the frame matters. The ROI answers those three questions. When I join the box to the polygons, the five points along the bottom of the box all fall inside the sidewalk polygon, so the detection row gains one column: facility equals sidewalk. In data terms it is a point-in-polygon spatial join, just in pixel coordinates instead of latitude and longitude. Notice also that the rider's body overlaps the bike lane and the road behind them. That is why the next slide uses the bottom of the box.`);
-}
-{
-  const s = content("Backup", "BACKUP", "Backup: six tables, from pixels to places");
-  const stg = RO.deckData("stage_counts_new.csv");
-  const sum = (k) => (stg ? stg.reduce((a, r) => a + +r[k], 0) : null);
-  const T = RO.TOTALS;
-  const boxes = [
-    ["Raw stills", "JPEG + EXIF", RO.fmt(T.img) + " images", "INPUT"],
-    ["capture_index.csv", "one row per image: name, number, time", RO.fmt(T.img) + " rows", "INPUT"],
-    ["detections_raw.csv", "one row per bicycle box", stg ? RO.fmt(sum("detections_raw")) + " rows" : "one per box", "DETECT"],
-    ["detections_riders.csv", "clean boxes with rider id and facility", stg ? RO.fmt(sum("detections_final")) + " rows" : "after cleaning", "CLEAN"],
-    ["riders.csv", "one row per rider event", RO.fmt(T.ev) + " rows", "STRUCTURE"],
-    ["all_locations_summary.csv", "one row per camera", "19 rows", "OUTPUT"],
-  ];
-  const gap = 0.3, bw = (CW - 5 * gap) / 6, bh = 2.3, y = TOP;
-  boxes.forEach((b, i) => {
-    const x = M + i * (bw + gap), last = i === 5, first = i === 0;
-    card(s, x, y, bw, bh, last ? C.accent1 : first ? C.text1 : C.background2);
-    const dark = last || first;
-    text(s, b[3], { x: x + 0.12, y: y + 0.1, w: bw - 0.24, h: 0.26, fontSize: 10, bold: true, charSpacing: 1, color: dark ? C.accent5 : C.accent1, valign: "middle" });
-    text(s, b[0].replace(/_/g, "_\u200B"), { x: x + 0.12, y: y + 0.4, w: bw - 0.24, h: 0.55, fontSize: 12, bold: true, color: dark ? C.background1 : C.text1, valign: "middle" });
-    text(s, b[1], { x: x + 0.12, y: y + 1.0, w: bw - 0.24, h: 0.75, fontSize: 12, color: dark ? C.background2 : C.text2 });
-    text(s, b[2], { x: x + 0.12, y: y + bh - 0.48, w: bw - 0.24, h: 0.36, fontSize: 15, bold: true, color: last ? C.background1 : first ? C.accent5 : C.accent6, valign: "middle" });
-    if (i < 5) chevron(s, x + bw + (gap - 0.22) / 2, y + bh / 2 - 0.18);
-  });
-  const y2 = y + bh + 0.35, h2 = BOTTOM - y2, w3 = (CW - 2 * 0.3) / 3;
-  [["Joined in: the ROI", "Polygons and the flow arrow turn box coordinates into facility and direction."], ["Written alongside: audit files", "stationary_objects.csv, excluded_zone_dets.csv, second_pass_dets.csv: every box removed or added."], ["Checked against: the hand count", "manual_counts_new.csv checks the output and never tunes it."]].forEach((c, i) => {
-    const x = M + i * (w3 + 0.3);
-    card(s, x, y2, w3, h2);
-    text(s, [{ text: c[0], options: { bold: true, fontSize: 15, breakLine: true } }, { text: c[1], options: { fontSize: 13, color: C.text2 } }], { x: x + 0.22, y: y2 + 0.08, w: w3 - 0.44, h: h2 - 0.16, valign: "middle", paraSpaceAfter: 4 });
-  });
-  s.addNotes("Before the results, a recap of the data lineage. Six tables in a row, each one the output of a stage you have just seen: an index of every image with its time, one row per bicycle box, the clean boxes with rider ids and facilities, one row per rider, and finally one row per camera. Three things sit beside the chain: the ROI joined in to give facility and direction, the audit files for every cleaning decision, and the hand count, which checks the output but never tunes it.");
 }
 {
   const s = content("Backup", "BACKUP", "Backup: pipeline output, one row per camera");
