@@ -214,6 +214,27 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes("Cities spend heavily on bike lanes, yet rarely measure where cyclists ride or which way they go, and riding on the wrong side of the road is a leading crash factor. These are my two research questions, and next to them, the data each one needs. Question one, do cyclists use the facilities that are there, needs the facility of every passing cyclist at many locations. Question two, does more bike lane use go with less wrong-way riding, also needs every cyclist's direction. On the right is what existing data can give. Counting studies cover many sites, but only volumes. Video shows facility and direction, but on one street at a time and with continuous video. GPS traces show direction, but not whether you are in the bike lane or on the sidewalk next to it. The labels under each column show which question needs it. No existing source gives facility and direction at many sites. That gap is the dataset this project builds, from cheap still cameras.");
 }
 {
+  const s = content("Intro", "PROJECT SETTING", "Where the data come from: 19 cameras in Tempe");
+  const mw = 6.7, mh = mw / (1264 / 661);
+  s.addImage({ path: IMG("map.jpg"), x: M, y: TOP, w: mw, h: mh, altText: "Map of Tempe, Arizona. Blue markers are the analyzed camera deployments, grey markers are excluded ones", objectName: "Camera location map" });
+  text(s, "Blue: analyzed. Grey: set aside. Cameras: ASU network. Map: OpenStreetMap.", { x: M, y: TOP + mh + 0.06, w: mw, h: 0.28, fontSize: 11, color: C.text2, valign: "middle" });
+  const fy = TOP + mh + 0.42, fh = BOTTOM - fy, gap = 0.4, fw = (mw - 2 * gap) / 3;
+  [["29", "deployments at 25 locations"], ["10", "set aside"], ["19", "analyzed, at 17 locations"]].forEach((f, i) => {
+    const x = M + i * (fw + gap), last = i === 2;
+    card(s, x, fy, fw, fh, last ? C.accent1 : C.background2);
+    text(s, f[0], { x: x + 0.12, y: fy, w: 0.6, h: fh, fontSize: 24, bold: true, color: last ? C.background1 : C.text1, valign: "middle" });
+    text(s, f[1], { x: x + 0.78, y: fy + 0.04, w: fw - 0.88, h: fh - 0.08, fontSize: 12, color: last ? C.background1 : C.text2, valign: "middle" });
+    if (i < 2) chevron(s, x + fw + (gap - 0.22) / 2, fy + fh / 2 - 0.18);
+  });
+  const rx = M + mw + 0.35, rw = CW - mw - 0.35, g = 0.2, th = (CH - 2 * g) / 3;
+  [["Jan" + NDASH + "Apr 2023", "capture period, day and night"], ["Campus to suburbs", "campus streets, arterials, residential streets and recreational paths"], ["10 set aside", "6 face a street crossing, 3 could not be annotated reliably, 1 had no usable captures"]].forEach((t, i) => {
+    const y = TOP + i * (th + g);
+    card(s, rx, y, rw, th, i === 2 ? C.text1 : C.background2);
+    text(s, [{ text: t[0], options: { bold: true, fontSize: 18, color: i === 2 ? C.accent5 : C.accent1, breakLine: true } }, { text: t[1], options: { fontSize: 13, color: i === 2 ? C.background1 : C.text2 } }], { x: rx + 0.22, y: y + 0.06, w: rw - 0.44, h: th - 0.12, valign: "middle", paraSpaceAfter: 3 });
+  });
+  s.addNotes("This is where the data come from. An Arizona State University project placed motion-triggered trail cameras at 25 locations across Tempe, from campus streets to arterials, residential streets and recreational paths, and ran them from January to April 2023, day and night. With some cameras moved partway through, that gives 29 deployments. I set ten aside: six look at a street crossing, where with or against traffic is not defined, three could not be annotated reliably, and one has no usable captures. That leaves 19 deployments at 17 locations, the blue markers on the map.");
+}
+{
   const s = content("Intro", "THE WHOLE PROJECT ON ONE SLIDE", "What goes in, what comes out");
   const ph = 4.35, lw = 5.3, gap = 0.5;
   card(s, M, TOP, lw, ph);
