@@ -177,63 +177,41 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes("This project is about data. The raw material is still images from cheap trail cameras on Tempe streets. I will show what that raw data looks like, every step that turns it into a table you can analyse, how I checked that table against a full hand count, and what the data say about where cyclists ride and which way they go.");
 }
 {
-  const s = content("Intro", "BACKGROUND", "Background: built is not the same as used");
-  const tiles = [
-    ["$1.44B", "a year of federal money for bicycle and pedestrian projects, nearly double the level before 2021", C.accent1],
-    ["13.6%", "of California's fatal and serious-injury bicycle crashes in 2023 list \"wrong side of road\" as the primary factor", C.accent3],
-    ["64%", "of cyclists in a Changsha video study rode outside an available bike lane: 44% in the travel lane, 20% on the sidewalk", C.accent2],
+  const s = content("Intro", "RESEARCH BACKGROUND AND QUESTIONS", "Research questions, and the data they need");
+  const lw = 4.3, gap = 0.35, qh = (CH - 0.25) / 2;
+  const qs = [
+    ["Q1", "Do cyclists use the facilities that are there?", "Data needed: the facility of every passing cyclist, at many locations."],
+    ["Q2", "More bike lane use, less wrong-way riding?", "Data needed: facility and travel direction of every cyclist, at many locations."],
   ];
-  const gap = 0.3, tw = (CW - 2 * gap) / 3, th = 3.0;
-  tiles.forEach((t, i) => {
-    const x = M + i * (tw + gap);
-    card(s, x, TOP, tw, th);
-    text(s, t[0], { x: x + 0.3, y: TOP + 0.25, w: tw - 0.6, h: 1.0, fontSize: 54, bold: true, color: t[2], valign: "middle" });
-    text(s, t[1], { x: x + 0.3, y: TOP + 1.4, w: tw - 0.6, h: th - 1.55, fontSize: 15, color: C.text2 });
+  qs.forEach((q, i) => {
+    const y = TOP + i * (qh + 0.25);
+    card(s, M, y, lw, qh);
+    pill(s, q[0], M + 0.25, y + 0.25, 0.7, C.accent1, null, 0.36);
+    text(s, q[1], { x: M + 0.25, y: y + 0.72, w: lw - 0.5, h: 0.75, fontSize: 17, bold: true, valign: "top" });
+    text(s, q[2], { x: M + 0.25, y: y + 1.45, w: lw - 0.5, h: qh - 1.55, fontSize: 14, color: C.text2, valign: "top" });
   });
-  const y2 = TOP + th + 0.3;
-  darkNote(s, M, y2, CW, BOTTOM - y2, "Building a lane is not the same as using it.", "Agencies spend heavily on bicycle facilities, yet rarely measure where cyclists actually ride or which way they go.", 20);
-  s.addNotes("Cities spend a lot on bicycle facilities, and part of what that money should buy is safety. Riding on the wrong side of the road was the primary factor in 13.6 percent of serious bicycle crashes in California in 2023. And building a lane does not mean people use it. The standard urban dataset for cycling is a count. A count cannot see either problem. So I needed a different dataset.");
-}
-{
-  const s = content("Intro", "RESEARCH BACKGROUND", "Research background: what current data miss");
-  const cols = ["Many sites", "Which facility", "Which direction", "No continuous video"];
-  const rows = [["Counting studies", "24-hour counts at fixed stations", [1, 0, 0, 1]], ["Video observation", "One street or a few segments", [0, 1, 1, 0]], ["GPS traces", "Routes, but not the position in the street", [1, 0, 1, 1]], ["This project", "19 deployments of still cameras", [1, 1, 1, 1]]];
-  const lw = 4.4, cw = (CW - lw) / 4, hh = 0.6, gap = 0.14, rh = (CH - hh - 4 * gap) / 4;
-  cols.forEach((c, j) => text(s, c, { x: M + lw + j * cw, y: TOP, w: cw, h: hh, fontSize: 14, bold: true, align: "center", valign: "middle" }));
+  const rx = M + lw + gap, rw = CW - lw - gap, labW = 2.25, cw = (rw - labW) / 4, hh = 0.8, rg = 0.09, rh = 0.6;
+  text(s, "WHAT EXISTING DATA CAN GIVE", { x: rx, y: TOP, w: labW, h: hh, fontSize: 11, bold: true, color: C.text2, charSpacing: 1.5, valign: "bottom" });
+  const cols = [["Many sites", "Q1  Q2"], ["Which facility", "Q1  Q2"], ["Which direction", "Q2"], ["No video needed", "cost"]];
+  cols.forEach((c, j) => {
+    const x = rx + labW + j * cw;
+    text(s, c[0], { x, y: TOP, w: cw, h: 0.42, fontSize: 13, bold: true, align: "center", valign: "bottom" });
+    text(s, c[1], { x, y: TOP + 0.44, w: cw, h: 0.3, fontSize: 12, bold: true, color: c[1] === "cost" ? C.text2 : C.accent1, align: "center", valign: "middle" });
+  });
+  const rows = [["Counting studies", "volumes at fixed stations", [1, 0, 0, 1]], ["Video observation", "one street or a few segments", [0, 1, 1, 0]], ["GPS traces", "routes, not the lane", [1, 0, 1, 1]], ["This project", "19 deployments of still cameras", [1, 1, 1, 1]]];
   rows.forEach((r, i) => {
-    const y = TOP + hh + gap + i * (rh + gap), last = i === 3;
-    card(s, M, y, CW, rh, last ? C.text1 : C.background2);
-    text(s, [{ text: r[0], options: { bold: true, fontSize: 16, color: last ? C.background1 : C.text1, breakLine: true } }, { text: r[1], options: { fontSize: 12, color: last ? C.background2 : C.text2 } }], { x: M + 0.3, y, w: lw - 0.4, h: rh, valign: "middle" });
+    const y = TOP + hh + 0.1 + i * (rh + rg), last = i === 3;
+    card(s, rx, y, rw, rh, last ? C.text1 : C.background2);
+    text(s, [{ text: r[0], options: { bold: true, fontSize: 14, color: last ? C.background1 : C.text1, breakLine: true } }, { text: r[1], options: { fontSize: 11, color: last ? C.background2 : C.text2 } }], { x: rx + 0.2, y, w: labW - 0.25, h: rh, valign: "middle" });
     r[2].forEach((v, j) => {
-      const d = 0.36, cx = M + lw + j * cw + (cw - d) / 2, cy = y + (rh - d) / 2;
+      const d = 0.3, cx = rx + labW + j * cw + (cw - d) / 2, cy = y + (rh - d) / 2;
       if (v) s.addShape(S.OVAL, { x: cx, y: cy, w: d, h: d, fill: { color: last ? C.accent5 : C.accent1 }, line: { type: "none" }, objectName: nm("Covered") });
       else s.addShape(S.OVAL, { x: cx, y: cy, w: d, h: d, fill: { color: C.background1 }, line: { color: C.accent4, width: 1.5 }, objectName: nm("Not covered") });
     });
   });
-  s.addNotes("That is the general problem. The research background is about data. Researchers have measured cycling in three main ways. Counting studies cover many sites cheaply, but they only give volumes. Video observation shows which facility a rider uses and which way they go, but it needs continuous video and usually covers one street or a few segments. GPS traces cover many trips and show direction, but they cannot tell the bike lane from the sidewalk next to it. A filled circle means the method covers it. This project fills the whole row: many sites, facility and direction, from low-power still cameras instead of video.");
-}
-{
-  const s = content("Intro", "RESEARCH QUESTIONS", "Research questions, and the data each needs");
-  const lw = 6.6;
-  const qs = [
-    ["1", "Do cyclists use the facilities that are there?", "Needs: the facility of every passing cyclist, at many locations."],
-    ["2", "More bike lane use, less wrong-way riding?", "Needs: the facility and the travel direction of every cyclist."],
-  ];
-  const qh = (CH - 0.25) / 2;
-  qs.forEach((q, i) => {
-    const y = TOP + i * (qh + 0.25);
-    card(s, M, y, lw, qh);
-    badge(s, q[0], M + 0.3, y + 0.35, 0.56);
-    text(s, q[1], { x: M + 1.15, y: y + 0.3, w: lw - 1.4, h: 0.66, fontSize: 18, bold: true, valign: "middle" });
-    text(s, q[2], { x: M + 1.15, y: y + 1.05, w: lw - 1.4, h: qh - 1.2, fontSize: 15, color: C.text2 });
-  });
-  const rx = M + lw + 0.4, rw = CW - lw - 0.4;
-  card(s, rx, TOP, rw, CH, C.text1);
-  text(s, "What the raw data give", { x: rx + 0.35, y: TOP + 0.25, w: rw - 0.7, h: 0.4, fontSize: 17, bold: true, color: C.accent5, valign: "middle" });
-  bullets(s, ["Pixels", "A timestamp per image"], { x: rx + 0.35, y: TOP + 0.75, w: rw - 0.7, h: 0.85, fontSize: 15, color: C.background1 });
-  text(s, "What I had to build from them", { x: rx + 0.35, y: TOP + 1.85, w: rw - 0.7, h: 0.4, fontSize: 17, bold: true, color: C.accent5, valign: "middle" });
-  bullets(s, ["Which pixels are a cyclist", "Which stills show the same cyclist", "Which facility each cyclist used", "Which way each cyclist went", "One row per camera to compare places"], { x: rx + 0.35, y: TOP + 2.35, w: rw - 0.7, h: CH - 2.55, fontSize: 15, color: C.background1 });
-  s.addNotes("So I ask two questions. Do cyclists use the facilities that are there? And where more of them use the bike lane, is there less wrong-way riding? To answer them I need, for every passing cyclist, the facility and the travel direction, at many locations. The raw data give me neither. They give me pixels and a timestamp per image. Everything on the right I had to build, and that is what most of this talk is about.");
+  const ny = TOP + hh + 0.1 + 4 * (rh + rg) + 0.12;
+  darkNote(s, rx, ny, rw, BOTTOM - ny, "The data gap:", "no existing source gives facility and direction at many sites. This project builds that dataset from cheap still cameras.", 14);
+  s.addNotes("Cities spend heavily on bike lanes, yet rarely measure where cyclists ride or which way they go, and riding on the wrong side of the road is a leading crash factor. These are my two research questions, and next to them, the data each one needs. Question one, do cyclists use the facilities that are there, needs the facility of every passing cyclist at many locations. Question two, does more bike lane use go with less wrong-way riding, also needs every cyclist's direction. On the right is what existing data can give. Counting studies cover many sites, but only volumes. Video shows facility and direction, but on one street at a time and with continuous video. GPS traces show direction, but not whether you are in the bike lane or on the sidewalk next to it. The labels under each column show which question needs it. No existing source gives facility and direction at many sites. That gap is the dataset this project builds, from cheap still cameras.");
 }
 {
   const s = content("Intro", "THE WHOLE PROJECT ON ONE SLIDE", "What goes in, what comes out");
@@ -268,32 +246,34 @@ const imgH = (w, px, py) => w * py / px;
     dataTable(s, ["Field", "Value"], t[1], { x, y: ty + 0.46, w: tw, colW: [1.45, tw - 1.45], rowH: 0.38, fontSize: 12, align: ["left", "left"] });
   });
   source(s, "Rider 173 and camera loc_04 are real rows from the pipeline output. The next slide shows the steps in between.", TOP + ph + 0.15);
-  s.addNotes("Here is the whole project on one slide. On the left is what goes in: two JPEG files from one trigger of a trail camera, and one small JSON file per camera with three polygons and an arrow. On the right is what comes out: tables. One row per rider, like rider 173 here, who took three seconds to move 857 pixels with the traffic. And one row per camera, like location 4: 889 images, 220 rider events, how many were on the sidewalk, in the bike lane or in the road, and the wrong-way rate. The next slide is the path in between.");
+  s.addNotes("Here is the whole project on one slide. On the left, what goes in: two JPEGs from one trigger, and one small JSON map per camera. On the right, what comes out: tables. One row per rider, like rider 173, three seconds and 857 pixels with the traffic. And one row per camera, like location 4: 889 images, 220 rider events, the facility split and the wrong-way rate. The next slide is the path in between.");
 }
 {
   const s = content("Intro", "ROADMAP", "Workflow: seven steps, in the order of this talk");
   const steps = [
-    ["INPUT", "What the cameras collected: raw stills and their EXIF time.", "capture_index.csv"],
-    ["DETECT", "Find bicycles in every image with an off-the-shelf detector.", "detections_raw.csv"],
-    ["CLEAN", "Check the clocks; remove parked bikes, duplicates and false positives; log every removal.", "detections_riders.csv"],
-    ["STRUCTURE", "Link boxes into riders by time and colour; join the ROI street map for facility; measure direction.", "riders.csv"],
-    ["OUTPUT", "Aggregate the rider events to one row per camera.", "all_locations_summary.csv"],
-    ["CHECK", "Compare every derived number with a full hand count.", "agreement statistics"],
-    ["INSIGHT", "Location types, and wrong-way riding by facility.", "findings"],
+    ["INPUT", "Index the raw stills and their EXIF time.", "capture_index.csv", "an image"],
+    ["DETECT", "Find bicycles in every image.", "detections_raw.csv", "a box"],
+    ["CLEAN", "Check clocks; remove parked bikes, duplicates, false positives.", "detections_riders.csv", "a clean box"],
+    ["STRUCTURE", "Link boxes into riders; join the ROI map for facility and direction.", "riders.csv", "a rider event"],
+    ["OUTPUT", "Group rider events by camera.", "all_locations_summary.csv", "a camera"],
+    ["CHECK", "Join to the hand count on the camera key and compare.", "summary + hand count", "a camera"],
+    ["INSIGHT", "Shares and rates by facility and location.", "findings", ""],
   ];
   const gap = 0.08, y0 = TOP + 0.34, rh = (BOTTOM - y0 - 6 * gap) / 7;
   text(s, "STEP", { x: M + 0.1, y: TOP, w: 2.4, h: 0.28, fontSize: 11, bold: true, color: C.text2, charSpacing: 1.5, valign: "middle" });
   text(s, "WHAT HAPPENS", { x: M + 2.75, y: TOP, w: 6, h: 0.28, fontSize: 11, bold: true, color: C.text2, charSpacing: 1.5, valign: "middle" });
-  text(s, "TABLE OUT", { x: M + CW - 3.2, y: TOP, w: 3.0, h: 0.28, fontSize: 11, bold: true, color: C.text2, charSpacing: 1.5, valign: "middle" });
+  text(s, "TABLE OUT", { x: M + CW - 5.0, y: TOP, w: 3.0, h: 0.28, fontSize: 11, bold: true, color: C.text2, charSpacing: 1.5, valign: "middle" });
+  text(s, "ONE ROW IS", { x: M + CW - 1.85, y: TOP, w: 1.75, h: 0.28, fontSize: 11, bold: true, color: C.text2, charSpacing: 1.5, valign: "middle" });
   steps.forEach((st, i) => {
     const y = y0 + i * (rh + gap), out = false;
     card(s, M, y, CW, rh, out ? C.text1 : C.background2);
     badge(s, i + 1, M + 0.15, y + (rh - 0.42) / 2, 0.42, out ? C.accent1 : C.text1);
     text(s, st[0], { x: M + 0.75, y, w: 1.9, h: rh, fontSize: 15, bold: true, color: out ? C.background1 : C.text1, valign: "middle", charSpacing: 1 });
-    text(s, st[1], { x: M + 2.75, y, w: CW - 6.1, h: rh, fontSize: 13, color: out ? C.background2 : C.text2, valign: "middle" });
-    text(s, st[2], { x: M + CW - 3.2, y, w: 3.0, h: rh, fontSize: 12, bold: true, color: out ? C.accent5 : C.accent6, valign: "middle", fontFace: /\.csv$/.test(st[2]) ? "Courier New" : undefined });
+    text(s, st[1], { x: M + 2.75, y, w: CW - 7.9, h: rh, fontSize: 13, color: out ? C.background2 : C.text2, valign: "middle" });
+    text(s, st[2], { x: M + CW - 5.0, y, w: 3.05, h: rh, fontSize: 12, bold: true, color: out ? C.accent5 : C.accent6, valign: "middle", fontFace: /\.csv$/.test(st[2]) ? "Courier New" : undefined });
+    text(s, st[3], { x: M + CW - 1.85, y, w: 1.75, h: rh, fontSize: 13, bold: true, valign: "middle" });
   });
-  s.addNotes("This is the workflow, and it is also the order of the rest of the talk. Each step takes a table in and gives a table out. Input is what the cameras collected: raw stills and their time. Detect finds bicycles in every image. Clean removes what is not a passing cyclist and logs every removal. Structure links boxes into riders, joins the street map, and measures direction. Output aggregates to one row per camera. Check compares everything with my hand count. And insight is what the data say. The step you are in is always highlighted at the top of the slide.");
+  s.addNotes("This is the workflow, and it is also the order of the rest of the talk. Each step takes a table in and gives a table out, and the last column says what one row of that table is: an image, a box, a rider event, a camera. That change of unit is the data structure of the project. Input is what the cameras collected: raw stills and their time. Detect finds bicycles in every image. Clean removes what is not a passing cyclist and logs every removal. Structure links boxes into riders, joins the street map, and measures direction. Output aggregates to one row per camera. Check compares everything with my hand count. And insight is what the data say. The step you are in is always highlighted at the top of the slide.");
 }
 {
   const s = content("Input", "INPUT", "The raw data: what the cameras wrote to disk");
@@ -409,7 +389,7 @@ const imgH = (w, px, py) => w * py / px;
     { text: "Confidence 0.10: keep faint, small and night-time bicycles; later steps remove false ones.", options: { color: C.background1, breakLine: true } },
     { text: "Input 1,280 px: far-away cyclists stay large enough to see.", options: { color: C.background1 } },
   ], { x: rx + 0.22, y: y3 + 0.08, w: rw - 0.44, h: BOTTOM - y3 - 0.16, fontSize: 13, valign: "middle", paraSpaceAfter: 5 });
-  s.addNotes("Detection turns pixels into records, the first table. The technology is an object detector called YOLOv8s. In one line: it is a model that has already learned to recognise 80 everyday objects, bicycles among them, from a large public photo collection. You give it an image and it returns boxes. I use it off the shelf, with no training on my images. For data purposes, what matters is the output: one row per box, with the image, the time, the box corners, a confidence score, the class, and a colour fingerprint that I use later. I set the confidence threshold low, 0.10, on purpose. It is cheaper to catch too much here and remove false boxes later, with rules I can audit, than to lose cyclists at night.");
+  s.addNotes("Detection turns pixels into the first real table. The model, YOLOv8s, already knows what a bicycle looks like from a public photo collection, and I use it as is. What matters here is the output: one row per box, with the image, the time, the box corners, a confidence score, the class and a colour fingerprint. I keep the threshold low and clean afterwards, with rules I can audit.");
 }
 {
   const s = content("Clean", "CLEAN", "Clock check: dates hold, clock times do not");
@@ -458,7 +438,7 @@ const imgH = (w, px, py) => w * py / px;
   const y2 = TOP + ch + 0.3;
   card(s, M, y2, CW, BOTTOM - y2, C.text1);
   text(s, [{ text: "Result  ", options: { bold: true, color: C.accent5 } }, { text: "detections_riders.csv: clean bicycle boxes. ", options: { color: C.background1, bold: true } }, { text: "Every removed or added box is a row in an audit file, so any cleaning decision can be re-checked.", options: { color: C.background2 } }], { x: M + 0.3, y: y2, w: CW - 0.6, h: BOTTOM - y2, fontSize: 15, valign: "middle" });
-  s.addNotes("This is the cleaning process, from raw records to clean ones, in the order it runs. First, images taken outside the study window are removed from the archive, 29 at location 8. Then duplicate boxes on the same bicycle. Then parked bicycles: a motion camera photographs a parked bike again every time someone walks past, so a box that stays at the same spot for five minutes or more, in most photos of that window, is treated as parked. Then fixed false positives, like tree leaves at night at location 10, 56 boxes removed with a zone I confirmed by eye. And one step adds data back: when a rider is found in one still of a pair but missed in the other, the detector looks again at a lower threshold, and keeps the box only if position and colour match. Each step has a reason, a rule, and an audit file.");
+  s.addNotes("Cleaning works on the box table, in order, and every step has a reason and an audit file. Images outside the study window go first, 29 at location 8. Then duplicate boxes on one bicycle. Then parked bicycles, which a motion camera photographs again whenever someone walks past. Then fixed false positives, like tree leaves at night at location 10, 56 boxes. One step adds rows back: a rider found in one still of a pair is searched for again in the other. The result is the clean box table.");
 }
 {
   const s = content("Structure", "STRUCTURE", "Link: time turns two stills into one rider");
@@ -486,7 +466,7 @@ const imgH = (w, px, py) => w * py / px;
     card(s, x, cy, cw, chh);
     text(s, [{ text: c[0], options: { bold: true, fontSize: 14, breakLine: true } }, { text: c[1], options: { fontSize: 12, color: C.text2 } }], { x: x + 0.2, y: cy + 0.05, w: cw - 0.4, h: chh - 0.1, valign: "middle", paraSpaceAfter: 2 });
   });
-  s.addNotes(`Structure starts with linking. Zoom into a single trigger. Something moves and the camera takes two stills, here at 9:13:46 and 9:13:49. Nothing else connects these two files: there is no video and no tracking. The EXIF time is the only link. That time gap is the rule I build on. Within four seconds the two stills are the same double shot, and the movement between them gives the direction. Up to 30 seconds and three frames apart, two detections may be the same rider, and I link them only if their colours match. Beyond that it is a new event. Three consequences: file numbers are not time; for ${RO.UNKNOWN.values[0]} percent of events with unknown direction, the second still is simply missing from the raw data; and I only use time differences within one camera.`);
+  s.addNotes(`Structure starts with linking, and the key is time. One trigger gives two stills, here three seconds apart. Within four seconds they are one double shot, and the movement between them gives the direction. Within 30 seconds and three frames, two boxes may be the same rider, and I link them only if their colours match. Beyond that, a new event. I only use time differences inside one camera, so the offset clocks do not matter. ${RO.UNKNOWN.values[0]} percent of events with unknown direction simply have no second still on disk.`);
 }
 {
   const s = content("Structure", "STRUCTURE", "The ROI: a street map that turns pixels into places");
@@ -518,34 +498,82 @@ const imgH = (w, px, py) => w * py / px;
   });
   const by = iy + ih + 0.15, J = JOIN.R86_second.box;
   darkNote(s, M, by, CW, BOTTOM - by, "Why it matters:", `the join turns a box at (${J[0]}, ${J[1]})${NDASH}(${J[2]}, ${J[3]}) px into facility = sidewalk. Map errors become data errors: a reversed arrow at Loc 15 and missing bike-lane polygons at Loc 11 were both found and fixed.`, 13);
-  s.addNotes("A detector gives coordinates, not places. The ROI is the small map that turns those coordinates into street facilities, and every part of it has a reason. Three polygons per camera, sidewalk, bike lane and travel lane, because every camera sees the street from its own angle. To decide which facility a rider uses, five points along the bottom edge of the box vote, because that is where the wheels touch the ground. Look at the zoom: in perspective, this rider's body covers the bike lane and the road behind them, but the wheels are on the sidewalk, and all five points say sidewalk. Where shapes overlap, one rule gives each pixel exactly one label. The flow arrow says which way traffic goes here, set from moving cars, not from a map, because with or against only means something relative to traffic. And only the near side is mapped. Errors in this map go straight into the data: a reversed arrow at location 15 and a missing bike lane at location 11 were both caught and fixed.");
+  s.addNotes("The ROI is a small map per camera that turns pixel coordinates into street facilities. In data terms it is a spatial join: points from the boxes, polygons from the map. Five points along the bottom edge of each box vote, because that is where the wheels are. In the zoom, the rider's body covers the bike lane and the road, but all five points land on the sidewalk. Where shapes overlap, one priority rule gives each pixel one label, and the flow arrow says which way traffic goes. Errors in this map go straight into the data, as at location 15 and location 11.");
 }
 {
-  const s = content("Structure", "STRUCTURE", "Direction: movement against the flow arrow");
-  const iw = 6.9, ih = iw / (2100 / 1208);
-  s.addImage({ path: IMG("figure3.jpg"), x: M, y: TOP, w: iw, h: ih, altText: "Two events. Top: a cyclist riding with the flow. Bottom: a cyclist riding against the flow on the sidewalk", objectName: "Two verification images" });
-  text(s, "Pink: the rider's movement between the stills. Orange: the flow arrow. Top cosine +1.00, bottom " + MINUS + "0.94.", { x: M, y: TOP + ih + 0.1, w: iw, h: 0.4, fontSize: 12, color: C.text2, valign: "middle" });
-  const rx = M + iw + 0.4, rw = CW - iw - 0.4;
-  text(s, "Cosine between movement and flow arrow", { x: rx, y: TOP, w: rw, h: 0.5, fontSize: 16, bold: true, valign: "middle" });
-  const sy = TOP + 0.65, shh = 0.62;
-  let sx = rx;
-  [["Wrong-way", 0.25, C.accent3], ["Crossing", 0.5, C.accent4], ["With flow", 0.25, C.accent1]].forEach((g) => {
-    const w = rw * g[1];
-    s.addShape(S.RECTANGLE, { x: sx, y: sy, w: w - 0.03, h: shh, fill: { color: g[2] }, line: { type: "none" }, objectName: nm("Scale segment") });
-    text(s, g[0], { x: sx, y: sy, w: w - 0.03, h: shh, fontSize: 13, bold: true, color: C.background1, align: "center", valign: "middle" });
-    sx += w;
+  const s = content("Output", "OUTPUT", "Data model: six tables, their units and keys");
+  const T = RO.TOTALS;
+  const top = [
+    ["capture_index.csv", "an image", "location, img", RO.fmt(T.img) + " rows"],
+    ["detections_riders.csv", "a clean bicycle box", "location, img, box", "rider_id links up"],
+    ["riders.csv", "a rider event", "location, rider_id", RO.fmt(T.ev) + " rows"],
+    ["all_locations_summary.csv", "a camera", "location", "19 rows"],
+  ];
+  const gap = 0.62, bw = (CW - 3 * gap) / 4, bh = 1.95, y = TOP;
+  const boxAt = (b, x, yy, fill, dark) => {
+    card(s, x, yy, bw, bh, fill);
+    text(s, b[0].replace(/_/g, "_​"), { x: x + 0.15, y: yy + 0.1, w: bw - 0.3, h: 0.5, fontSize: 12, bold: true, fontFace: "Courier New", color: dark ? C.accent5 : C.accent6, valign: "middle" });
+    text(s, [{ text: "one row = ", options: { color: dark ? C.background2 : C.text2 } }, { text: b[1], options: { bold: true, color: dark ? C.background1 : C.text1 } }], { x: x + 0.15, y: yy + 0.62, w: bw - 0.3, h: 0.36, fontSize: 13, valign: "middle" });
+    text(s, [{ text: "key  ", options: { color: dark ? C.background2 : C.text2 } }, { text: b[2], options: { fontFace: "Courier New", color: dark ? C.background1 : C.text1 } }], { x: x + 0.15, y: yy + 0.98, w: bw - 0.3, h: 0.34, fontSize: 12, valign: "middle" });
+    text(s, b[3], { x: x + 0.15, y: yy + bh - 0.42, w: bw - 0.3, h: 0.32, fontSize: 13, bold: true, color: dark ? C.background1 : C.accent1, valign: "middle" });
+  };
+  top.forEach((b, i) => {
+    const x = M + i * (bw + gap);
+    boxAt(b, x, y, i === 3 ? C.text1 : C.background2, i === 3);
+    if (i < 3) {
+      s.addShape(S.LINE, { x: x + bw + 0.05, y: y + bh / 2, w: gap - 0.1, h: 0, line: { color: H.dk2, width: 1.5, endArrowType: "triangle" }, objectName: nm("Relation") });
+      text(s, ["1 : N", "N : 1", "N : 1"][i], { x: x + bw, y: y + bh / 2 - 0.42, w: gap, h: 0.3, fontSize: 12, bold: true, color: C.text2, align: "center", valign: "middle" });
+    }
   });
-  [[MINUS + "1", 0, "left", 0], [MINUS + "0.5", 0.25, "center", -0.4], ["+0.5", 0.75, "center", -0.4], ["+1", 1, "right", -0.8]].forEach((t) => text(s, t[0], { x: rx + rw * t[1] + t[3], y: sy + shh + 0.05, w: 0.8, h: 0.3, fontSize: 12, color: C.text2, align: t[2], valign: "middle" }));
-  const cy = sy + shh + 0.55, cg = 0.2, chh = (BOTTOM - cy - 2 * cg) / 3;
-  [["Only inside one double shot", "Why: across triggers, two riders get mixed up."], ["Only with real movement", "Why: under 40 px, jitter decides the sign."], ["Otherwise: unknown", "The event still counts and keeps its facility."]].forEach((c, i) => {
-    const y = cy + i * (chh + cg), last = i === 2;
-    card(s, rx, y, rw, chh, last ? C.text1 : C.background2);
-    text(s, [{ text: c[0], options: { bold: true, fontSize: 15, color: last ? C.accent5 : C.text1, breakLine: true } }, { text: c[1], options: { fontSize: 13, color: last ? C.background1 : C.text2 } }], { x: rx + 0.25, y, w: rw - 0.5, h: chh, valign: "middle", paraSpaceAfter: 2 });
+  const y2 = y + bh + 0.7, sx = M + 3 * (bw + gap);
+  const side = [
+    ["loc_XX.json (ROI)", "a camera's street map", "location_id", "19 files", M + 2 * (bw + gap), "joined in for facility and direction"],
+    ["manual_counts_new.csv", "a camera", "loc = \"04\"", "19 rows", sx, "joined 1 : 1 to check the output"],
+  ];
+  side.forEach((b) => {
+    boxAt(b, b[4], y2, C.background2, false);
+    s.addShape(S.LINE, { x: b[4] + bw / 2, y: y + bh + 0.05, w: 0, h: 0.6, line: { color: H.dk2, width: 1.5, dashType: "dash", beginArrowType: "triangle" }, objectName: nm("Join") });
+    text(s, b[5], { x: b[4] + bw / 2 + 0.08, y: y + bh + 0.12, w: bw / 2 + gap - 0.1, h: 0.5, fontSize: 11, color: C.text2, valign: "middle" });
   });
-  s.addNotes("The last variable is direction. I take the rider's movement between the two stills, the pink arrow, and compare it with the flow arrow from the ROI, in orange, using a cosine. Near plus one is with the flow, near minus one is against it, and in between the rider is crossing the street. Two conditions, each with a reason: only inside one double shot, because across triggers two different riders get mixed up; and only with at least 40 pixels of movement, because below that, jitter decides the sign. Everything else is labelled unknown, but still counts and keeps its facility.");
+  card(s, M, y2, 2 * bw + gap, bh, C.background2);
+  text(s, [
+    { text: "How to read it", options: { bold: true, fontSize: 15, breakLine: true } },
+    { text: "Each arrow is a grouping: many boxes per image, many boxes per rider, many riders per camera. The two dashed tables join on the camera. ", options: { fontSize: 13, color: C.text2 } },
+    { text: "location", options: { fontSize: 13, fontFace: "Courier New", bold: true } },
+    { text: " is not a column in the raw files: it comes from the folder name.", options: { fontSize: 13, color: C.text2 } },
+  ], { x: M + 0.25, y: y2 + 0.1, w: 2 * bw + gap - 0.5, h: bh - 0.2, valign: "middle", paraSpaceAfter: 4 });
+  s.addNotes(`This is the data model behind the whole project: six tables, each with its unit of observation and its key. The chain on top goes from fine to coarse. One row per image, ${RO.fmt(T.img)} of them. One image can hold many bicycle boxes. Many boxes link up to one rider event, ${RO.fmt(T.ev)} of them. Many riders roll up to one camera, 19 rows. Two side tables join on the camera: the ROI map, which turns box coordinates into facility and direction, and my hand count, which checks the output. One detail matters for every join: the location is not a column in the raw files. It comes from the folder name, so I add it before stacking anything.`);
 }
 {
-  const s = content("Output", "OUTPUT", "What the pipeline produced");
+  const s = content("Output", "OUTPUT", "Table contract: riders.csv");
+  const lw = 7.7;
+  card(s, M, TOP, lw, 1.05);
+  text(s, [{ text: "Unit of observation  ", options: { bold: true } }, { text: "one rider event: one cyclist passing one camera view once. Not a trip, a person or a road segment.", options: { color: C.text2 } }], { x: M + 0.2, y: TOP, w: lw - 0.4, h: 1.05, fontSize: 14, valign: "middle" });
+  card(s, M, TOP + 1.2, lw, 1.05);
+  text(s, [{ text: "Key  ", options: { bold: true } }, { text: "(location, rider_id)", options: { fontFace: "Courier New", bold: true } }, { text: "  rider_id repeats across cameras. Check: no duplicates, and rows per camera equal the summary's ", options: { color: C.text2 } }, { text: "riders", options: { fontFace: "Courier New" } }, { text: " column (220 for loc_04).", options: { color: C.text2 } }], { x: M + 0.2, y: TOP + 1.2, w: lw - 0.4, h: 1.05, fontSize: 14, valign: "middle" });
+  const rows = [
+    ["dominant_space", "category", "No: count shares"],
+    ["direction_displacement", "category", "No"],
+    ["wrong_way_displacement", "nullable bool", "Yes, non-null only"],
+    ["dwell_s", "float, s", "Median, skip NaN"],
+    ["disp_px", "float, px", "No: px differ by camera"],
+    ["cos_to_flow", "float, −1 to 1", "No"],
+  ];
+  dataTable(s, ["column", "dtype", "safe to average?"], rows, { x: M, y: TOP + 2.4, w: lw, colW: [3.0, 1.9, 2.8], rowH: (BOTTOM - TOP - 2.4) / 7, fontSize: 12, align: ["left", "left", "left"] });
+  const rx = M + lw + 0.35, rw = CW - lw - 0.35;
+  card(s, rx, TOP, rw, CH, C.text1);
+  text(s, "Missing-value rules", { x: rx + 0.25, y: TOP + 0.15, w: rw - 0.5, h: 0.4, fontSize: 16, bold: true, color: C.accent5, valign: "middle" });
+  bullets(s, [
+    "No measured direction is the string \"unknown\", not NaN.",
+    "wrong_way is empty for unknown and for crossing. Rate = against / (along + against). Never fill with False.",
+    "dominant_space \"unknown\": no box inside any polygon. Count it, keep it out of shares.",
+    "dwell_s is NaN with fewer than two timed boxes.",
+    "orientation is always empty: drop it.",
+  ], { x: rx + 0.25, y: TOP + 0.65, w: rw - 0.5, h: CH - 0.8, fontSize: 13, color: C.background1, paraSpaceAfter: 8 });
+  s.addNotes("This is the contract for the main table, riders.csv. One row is one rider event: one cyclist passing one camera view once. It is not a trip and not a person: the same person passing twice is two rows. The key is location plus rider id, because rider ids restart in every camera's file. I check it two ways: no duplicate keys, and the row count per camera matches the summary table, 220 for location 4. The column table says what is safe to average. Pixel distances are not, because a pixel means a different distance in every camera. The wrong-way flag is, as a rate, but only over rows where it is not empty. And the missing-value rules on the right are the ones that bite: an unknown direction is the word unknown, not an empty cell, and filling empty wrong-way flags with false would quietly lower the rate.");
+}
+{
+  const s = content("Output", "OUTPUT", "Group by camera: what the pipeline produced");
   const T = RO.TOTALS;
   const steps = [[RO.fmt(T.img), "images processed"], [RO.fmt(T.ev), "rider events built"], [RO.fmt(T.dk), "events with a with-flow or wrong-way call"], [RO.fmt(T.ag), "wrong-way calls, every one confirmed by eye"]];
   const gap = 0.45, bw = (CW - 3 * gap) / 4, bh = 1.6;
@@ -582,6 +610,28 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes(`Step five aggregates. Across the 19 deployments the pipeline processed ${RO.fmt(T.img)} images and built ${RO.fmt(T.ev)} rider events. ${T.dk} got a with-flow or wrong-way call, ${T.ag} of them wrong-way, and I checked all ${T.ag} by eye. By main facility, ${RO.fmt(T.bl)} events were in the bike lane, ${T.sw} on the sidewalk and ${T.rd} in the travel lane. The big grey block on the right is the events with no automated direction, mostly because the second still is missing from the raw data.`);
 }
 {
+  const s = content("Check", "CHECK", "Join: one camera, four spellings");
+  const lw = 6.3;
+  text(s, "HOW EACH SOURCE WRITES THE SAME DEPLOYMENT", { x: M, y: TOP, w: lw, h: 0.3, fontSize: 11, bold: true, color: C.text2, charSpacing: 1.5, valign: "middle" });
+  dataTable(s, ["source", "writes"], [
+    ["pipeline output", "loc_04"], ["hand count", "04"], ["raw reference photos", "Loc_4.jpg"], ["older ROI files", "loc_4-2.json"], ["a repositioned camera", "Loc_5-1.jpg  =  loc_05-2"],
+  ], { x: M, y: TOP + 0.36, w: lw, colW: [2.8, lw - 2.8], rowH: 0.5, fontSize: 14, align: ["left", "left"] });
+  const by = TOP + 0.36 + 0.5 * 6 + 0.25;
+  darkNote(s, M, by, lw, BOTTOM - by, "Rule:", "loc_ + two digits + optional -2. Read IDs as text, so 04 never becomes 4.", 14);
+  const rx = M + lw + 0.35, rw = CW - lw - 0.35;
+  card(s, rx, TOP, rw, 2.15, C.text1);
+  const code = ['m = pd.read_csv("manual_counts_new.csv",', '                dtype={"loc": str})', 'm["location"] = "loc_" + m["loc"]', 'j = summary.merge(m, on="location",', '        how="outer", indicator=True,', '        validate="1:1")'];
+  text(s, code.map((l, i) => ({ text: l, options: { breakLine: i < code.length - 1 } })), { x: rx + 0.22, y: TOP + 0.15, w: rw - 0.44, h: 1.85, fontSize: 12, fontFace: "Courier New", color: C.background1, valign: "middle" });
+  const half = (rw - 0.25) / 2, ty = TOP + 2.35, th = BOTTOM - ty;
+  [["0", "rows match on the raw keys", C.accent3], ["19 / 19", "rows match after normalising, one to one", C.accent1]].forEach((t, i) => {
+    const x = rx + i * (half + 0.25);
+    card(s, x, ty, half, th);
+    text(s, t[0], { x: x + 0.15, y: ty + 0.2, w: half - 0.3, h: 0.8, fontSize: 36, bold: true, color: t[2], align: "center", valign: "middle" });
+    text(s, t[1], { x: x + 0.2, y: ty + 1.05, w: half - 0.4, h: th - 1.15, fontSize: 13, color: C.text2, align: "center" });
+  });
+  s.addNotes("To check the output, I have to join it to my hand count, and that is where the classic merge failure shows up. The same deployment is written four ways across my sources: loc_04 in the pipeline output, 04 in the hand count, Loc_4 with a capital L and no zero in the raw photos, and some older files leave out the zero too. One repositioned camera is even called 5-1 in one place and 05-2 in another. Joined on the raw keys, the two tables match zero rows. After normalising to loc_, two digits and an optional suffix, read as text so 04 never turns into the number 4, all 19 rows match, one to one, and the merge validates.");
+}
+{
   const s = content("Check", "CHECK", "Check: the derived data against a full hand count");
   const rows = DATA.rows.slice().sort((a, b) => b.full - a.full);
   const cw = 6.9;
@@ -612,10 +662,160 @@ const imgH = (w, px, py) => w * py / px;
     text(s, it[0], { x: rx + 0.2, y, w: 1.55, h: sh, fontSize: 28, bold: true, color: it[3], valign: "middle" });
     text(s, [{ text: it[1], options: { bold: true, breakLine: true } }, { text: it[2], options: { color: C.text2, fontSize: 12 } }], { x: rx + 1.85, y: y + 0.05, w: rw - 2.0, h: sh - 0.1, fontSize: 14, valign: "middle", paraSpaceAfter: 2 });
   });
-  s.addNotes(`Is the derived data right? I checked every output against a hand count: I went through every capture myself and tallied 1,963 cyclists. That table only checks the pipeline; it never set a threshold. Counts: the pipeline finds 92.9 percent, and per camera the two track each other with a correlation of 0.99. Facility: the shares agree at ${ag.r.toFixed(2)}, about ${Math.round(ag.mae * 100)} points of error, and the location types come out the same at ${ag.typeHits} of 19 cameras. Direction: all 49 wrong-way calls were correct when I checked them by eye. But only 14.7 percent of events get an automated direction, so the direction results come from the hand count.`);
+  s.addNotes(`With the keys aligned, every derived number can be checked against my hand count of 1,963 events, which never tuned anything. Counts: the pipeline finds 92.9 percent, with a correlation of 0.99 by camera. Facility shares agree at ${ag.r.toFixed(2)}, and the location types match at ${ag.typeHits} of 19 cameras. All 49 wrong-way calls were correct, but only 14.7 percent of events get an automated direction, so the direction results come from the hand count.`);
 }
 {
-  const s = content("Insight", "INSIGHT", "Finding 1: three location types");
+  const s = content("Insight", "INSIGHT", "What the data show: a sidewalk story");
+  const lw = 7.6, rh = 1.45, gap = 0.25, tx = M + 1.95, tw = lw - 2.1 - 1.6;
+  [["Bike lane", C.accent1, 0.046, "4.6%", `55${NB}of${NB}1,195 riders`], ["Sidewalk", C.accent2, 0.496, "49.6%", `360${NB}of${NB}726 riders`]].forEach((r, i) => {
+    const y = TOP + i * (rh + gap);
+    card(s, M, y, lw, rh);
+    pill(s, r[0], M + 0.2, y + 0.3, 1.5, r[1]);
+    s.addShape(S.ROUNDED_RECTANGLE, { x: tx, y: y + 0.32, w: tw, h: 0.36, rectRadius: 0.06, fill: { color: C.background1 }, line: { type: "none" }, objectName: nm("Track") });
+    s.addShape(S.ROUNDED_RECTANGLE, { x: tx, y: y + 0.32, w: tw * r[2], h: 0.36, rectRadius: 0.06, fill: { color: C.accent3 }, line: { type: "none" }, objectName: nm("Wrong-way share") });
+    text(s, r[4] + " went against the flow", { x: tx, y: y + 0.8, w: tw + 1.5, h: 0.4, fontSize: 13, color: C.text2, valign: "middle" });
+    text(s, r[3], { x: M + lw - 1.75, y, w: 1.55, h: rh, fontSize: 36, bold: true, color: C.accent3, align: "right", valign: "middle" });
+  });
+  const y3 = TOP + 2 * (rh + gap);
+  card(s, M, y3, lw, BOTTOM - y3);
+  text(s, [{ text: "Location types from the facility shares  ", options: { bold: true, breakLine: true } }, { text: "9 bike-lane dominant, 6 sidewalk dominant, 4 mixed. 18 of 19 cameras have a bike lane in view, yet 6 are sidewalk dominant.", options: { color: C.text2 } }], { x: M + 0.25, y: y3 + 0.08, w: lw - 0.5, h: BOTTOM - y3 - 0.16, fontSize: 14, valign: "middle", paraSpaceAfter: 3 });
+  const rx = M + lw + 0.35, rw = CW - lw - 0.35, sg = 0.2, sh = (CH - 2 * sg) / 3;
+  statCard(s, rx, TOP, rw, sh, "0.87", "rank correlation, sidewalk share vs wrong-way rate", "16 cameras with 10+ events", C.accent2, 1.25);
+  statCard(s, rx, TOP + sh + sg, rw, sh, "0.79", "the same in an independent dataset", "TBAG 2024 volunteer count, 16 intersections", C.accent3, 1.25);
+  darkNote(s, rx, TOP + 2 * (sh + sg), rw, sh, "Measured behaviour,", "not violations: rider age and exemptions cannot be read from a still.", 13);
+  s.addNotes("With the data built and checked, the answer is short. Riders in the bike lane went against traffic in 4.6 percent of cases. Riders on the sidewalk did so in 49.6 percent, close to a coin flip on a facility with no direction markings. Location by location, the more sidewalk riding, the more wrong-way riding, with a rank correlation of 0.87, and an independent volunteer dataset shows the same pattern at 0.79. Grouping the cameras by facility shares gives nine bike-lane dominant, six sidewalk dominant and four mixed locations, and most sidewalk-dominant ones have a bike lane right there.");
+}
+{
+  const s = content("Close", "WRAP-UP", "What a table cannot hold: two graphs");
+  const hw = (CW - 0.35) / 2;
+  [["Inside the data: linking is a graph", "Boxes are nodes. An edge joins two boxes that pass all three gates. Each rider event is a chain of edges, so riders.csv is the result of a graph step, not a column."], ["Around the data: the street network", "Is the bike lane at Loc 08 connected to where riders come from? How far along the street to the next gap? That is a path on a network of segments and intersections."]].forEach((p, i) => {
+    const x = M + i * (hw + 0.35);
+    card(s, x, TOP, hw, CH);
+    text(s, p[0], { x: x + 0.25, y: TOP + 0.15, w: hw - 0.5, h: 0.45, fontSize: 16, bold: true, valign: "middle" });
+    text(s, p[1], { x: x + 0.25, y: TOP + CH - 1.45, w: hw - 0.5, h: 1.3, fontSize: 13, color: C.text2, valign: "top" });
+  });
+  // left schematic: two chains on a time line
+  const gx = M + 0.4, gw = hw - 0.8, gy = TOP + 0.9, gh = 1.9;
+  s.addShape(S.LINE, { x: gx, y: gy + gh, w: gw, h: 0, line: { color: H.accent4, width: 1 }, objectName: "Time axis" });
+  text(s, "time", { x: gx + gw - 0.6, y: gy + gh + 0.03, w: 0.6, h: 0.25, fontSize: 11, color: C.text2, align: "right" });
+  const nodes = [[0.05, 0.35, 0], [0.17, 0.35, 0], [0.3, 0.35, 0], [0.62, 0.7, 1], [0.74, 0.7, 1], [0.45, 0.85, 2]];
+  const cols = [C.accent1, C.accent2, C.accent4];
+  const P = (n) => [gx + n[0] * gw, gy + n[1] * gh * 0.9];
+  [[0, 1], [1, 2], [3, 4]].forEach((e) => {
+    const [x1, y1] = P(nodes[e[0]]), [x2, y2] = P(nodes[e[1]]);
+    s.addShape(S.LINE, { x: x1, y: y1, w: x2 - x1, h: 0.001, line: { color: cols[nodes[e[0]][2]], width: 2.5 }, objectName: nm("Edge") });
+  });
+  nodes.forEach((n) => { const [x, y] = P(n); s.addShape(S.OVAL, { x: x - 0.13, y: y - 0.13, w: 0.26, h: 0.26, fill: { color: cols[n[2]] }, line: { color: H.lt1, width: 1.5 }, objectName: nm("Node") }); });
+  text(s, "rider A", { x: P(nodes[0])[0], y: P(nodes[0])[1] - 0.45, w: 1.2, h: 0.28, fontSize: 11, bold: true, color: C.accent1 });
+  text(s, "rider B", { x: P(nodes[3])[0], y: P(nodes[3])[1] - 0.45, w: 1.2, h: 0.28, fontSize: 11, bold: true, color: C.accent2 });
+  text(s, "no edge: colours differ", { x: P(nodes[5])[0] - 0.6, y: P(nodes[5])[1] + 0.17, w: 1.9, h: 0.28, fontSize: 11, color: C.text2 });
+  // right schematic: a small street network with a bike lane gap
+  const rx = M + hw + 0.35 + 0.4, rw = hw - 0.8, ry = TOP + 0.85, rhh = 1.95;
+  const I = [[0, 0.2], [0.35, 0.2], [0.7, 0.2], [1, 0.2], [0.35, 0.9], [0.7, 0.9]];
+  const Q = (k) => [rx + I[k][0] * rw, ry + I[k][1] * rhh];
+  const E = [[0, 1, 1], [1, 2, 1], [2, 3, 0], [1, 4, 0], [2, 5, 1], [4, 5, 0]];
+  E.forEach((e) => {
+    const [x1, y1] = Q(e[0]), [x2, y2] = Q(e[1]);
+    s.addShape(S.LINE, { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.max(0.001, Math.abs(x2 - x1)), h: Math.max(0.001, Math.abs(y2 - y1)), line: { color: e[2] ? H.accent1 : H.accent4, width: e[2] ? 5 : 2, dashType: e[2] ? "solid" : "dash" }, objectName: nm("Street") });
+  });
+  I.forEach((p, k) => { const [x, y] = Q(k); s.addShape(S.OVAL, { x: x - 0.11, y: y - 0.11, w: 0.22, h: 0.22, fill: { color: H.dk1 }, line: { type: "none" }, objectName: nm("Intersection") }); });
+  const [cx, cy] = Q(1);
+  pill(s, "Loc 08", cx - 0.45, cy - 0.55, 0.9, C.accent2, null, 0.3);
+  text(s, "bike lane", { x: rx, y: ry + rhh + 0.05, w: 1.2, h: 0.25, fontSize: 11, bold: true, color: C.accent1 });
+  text(s, "no bike lane", { x: rx + 1.3, y: ry + rhh + 0.05, w: 1.4, h: 0.25, fontSize: 11, color: C.text2 });
+  text(s, "Schematics, not to scale.", { x: M, y: BOTTOM + 0.02, w: 4, h: 0.25, fontSize: 10, color: C.text2 });
+  s.addNotes("Some relationships in this project do not fit in a table, however many columns I add. The first is inside the data: linking boxes into riders is a graph. Each box is a node, an edge joins two boxes that pass the time, frame and colour gates, and a rider is a chain of edges. The second is around the data: the street network. At location 8, 69 percent of riders use the sidewalk beside a bike lane. Maybe the lane ends a block away, or does not connect to where they come from. Whether you can reach campus without leaving a bike lane is a path question on a network of street segments and intersections, not a column. That is the natural next data structure for this project.");
+}
+{
+  sec("Close");
+  const s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "Close" });
+  s.addText("SUMMARY", { placeholder: "body" });
+  s.addText("Three takeaways", { placeholder: "title" });
+  const items = [
+    ["Image " + String.fromCharCode(8594) + " camera", "Structure is a change of unit.", "Six tables: image, box, rider event, camera. 5,094 rows become 1,823, then 19."],
+    ["0 " + String.fromCharCode(8594) + " 19 / 19", "Keys before joins.", "One camera, four spellings. Normalised and read as text, the join matches one to one."],
+    ["4.6% vs 49.6%", "Wrong-way riding is a sidewalk story.", "Rare in bike lanes, a coin flip on sidewalks, and an independent dataset agrees."],
+  ];
+  const gap = 0.3, cw = (CW - 2 * gap) / 3, ch = 3.75;
+  items.forEach((it, i) => {
+    const x = M + i * (cw + gap);
+    s.addShape(S.ROUNDED_RECTANGLE, { x, y: TOP, w: cw, h: ch, rectRadius: 0.08, fill: { color: C.text2 }, line: { type: "none" }, objectName: nm("Takeaway card") });
+    text(s, it[0], { x: x + 0.3, y: TOP + 0.25, w: cw - 0.6, h: 0.8, fontSize: 30, bold: true, color: C.accent5, valign: "middle" });
+    text(s, it[1], { x: x + 0.3, y: TOP + 1.2, w: cw - 0.6, h: 0.75, fontSize: 18, bold: true, color: C.background1 });
+    text(s, it[2], { x: x + 0.3, y: TOP + 2.05, w: cw - 0.6, h: ch - 2.25, fontSize: 16, color: C.background2 });
+  });
+  text(s, "Questions?", { x: M, y: TOP + ch + 0.35, w: 6, h: 0.7, fontSize: 30, bold: true, color: C.background1, valign: "middle" });
+  text(s, "aohe@ufl.edu", { x: M + 6, y: TOP + ch + 0.35, w: CW - 6, h: 0.7, fontSize: 16, color: C.background2, align: "right", valign: "middle" });
+  s.addNotes("Three takeaways. One: the data structure of this project is a change of unit, from image to box to rider event to camera, with a defined key at every step. Two: check keys before joins. The same camera was written four ways, and only after normalising did the join match 19 of 19. Three: the data say wrong-way riding is a sidewalk story, and an independent dataset agrees. Thank you.");
+}
+{
+  const s = content("Backup", "BACKUP", "Backup: limits");
+  const lw = 6.2;
+  card(s, M, TOP, lw, 1.05, C.accent3);
+  text(s, "14.7%", { x: M + 0.25, y: TOP, w: 1.9, h: 1.05, fontSize: 34, bold: true, color: C.background1, valign: "middle" });
+  text(s, `of events get an automated direction (268${NB}of${NB}1,823). The rest are unknown.`, { x: M + 2.2, y: TOP + 0.08, w: lw - 2.4, h: 0.9, fontSize: 14, color: C.background1, valign: "middle" });
+  s.addChart(pres.charts.BAR, [{ name: "Share of unknown-direction events", labels: RO.UNKNOWN.labels, values: RO.UNKNOWN.values }], {
+    x: M, y: TOP + 1.2, w: lw, h: CH - 1.2, barDir: "bar", barGapWidthPct: 55, chartColors: [H.accent4],
+    showTitle: true, title: `Why the direction is unknown (% of ${RO.fmt(RO.UNKNOWN.n)} events)`, titleFontFace: "+mn-lt", titleFontSize: 14, titleColor: H.dk1,
+    showLegend: false, showValue: true, dataLabelPosition: "outEnd", dataLabelFontFace: "+mn-lt", dataLabelFontSize: 12, dataLabelColor: H.dk1, dataLabelFormatCode: '0"%"',
+    catAxisOrientation: "maxMin", catAxisLabelFontFace: AX.fontFace, catAxisLabelColor: AX.color, catAxisLabelFontSize: AX.size,
+    valAxisHidden: true, valAxisMaxVal: 60, valAxisMinVal: 0, valGridLine: { style: "none" }, catGridLine: { style: "none" },
+    altText: "Bar chart of why direction is unknown: " + RO.UNKNOWN.labels.map((l, i) => `${l} ${RO.UNKNOWN.values[i]} percent`).join(", "), objectName: "Unknown direction chart",
+  });
+  const rx = M + lw + 0.35, rw = CW - lw - 0.35, h1 = 2.55;
+  card(s, rx, TOP, rw, h1);
+  text(s, "Other limits", { x: rx + 0.25, y: TOP + 0.12, w: rw - 0.5, h: 0.4, fontSize: 16, bold: true, valign: "middle" });
+  bullets(s, ["One city, one season (Tempe, Jan" + NDASH + "Apr 2023)", "Some camera clocks are offset", "One person did the hand count", "Only the near side of the street"], { x: rx + 0.25, y: TOP + 0.6, w: rw - 0.5, h: h1 - 0.75, fontSize: 14, color: C.text2, paraSpaceAfter: 5 });
+  const y2 = TOP + h1 + 0.2;
+  card(s, rx, y2, rw, BOTTOM - y2, C.text1);
+  text(s, "Next", { x: rx + 0.25, y: y2 + 0.12, w: rw - 0.5, h: 0.4, fontSize: 16, bold: true, color: C.accent5, valign: "middle" });
+  bullets(s, ["Read heading from a single still", "Correct each clock, then study time of day", "Repeat in other cities"], { x: rx + 0.25, y: y2 + 0.6, w: rw - 0.5, h: BOTTOM - y2 - 0.75, fontSize: 14, color: C.background1, paraSpaceAfter: 5 });
+  s.addNotes(`The biggest limit is a gap in the raw data itself. Only 14.7 percent of events get an automated direction. The diagnostic file says why: ${RO.UNKNOWN.values[0]} percent of the unknown ones simply have no second still on disk, ${RO.UNKNOWN.values[1]} percent have the pair but the rider was missed in one still, ${RO.UNKNOWN.values[2]} percent were held back on purpose, and ${RO.UNKNOWN.values[3]} percent moved too little. I tried trusting the held-back pairs and it failed, because two riders in a queue swap places between stills. Other limits: one city and one season, offset clocks, a single hand counter, and only the near side of the street. Next: read heading from a single image, correct each clock, and repeat in other cities.`);
+}
+{
+  const s = content("Backup", "BACKUP", "Backup: background");
+  const tiles = [
+    ["$1.44B", "a year of federal money for bicycle and pedestrian projects, nearly double the level before 2021", C.accent1],
+    ["13.6%", "of California's fatal and serious-injury bicycle crashes in 2023 list \"wrong side of road\" as the primary factor", C.accent3],
+    ["64%", "of cyclists in a Changsha video study rode outside an available bike lane: 44% in the travel lane, 20% on the sidewalk", C.accent2],
+  ];
+  const gap = 0.3, tw = (CW - 2 * gap) / 3, th = 3.0;
+  tiles.forEach((t, i) => {
+    const x = M + i * (tw + gap);
+    card(s, x, TOP, tw, th);
+    text(s, t[0], { x: x + 0.3, y: TOP + 0.25, w: tw - 0.6, h: 1.0, fontSize: 54, bold: true, color: t[2], valign: "middle" });
+    text(s, t[1], { x: x + 0.3, y: TOP + 1.4, w: tw - 0.6, h: th - 1.55, fontSize: 15, color: C.text2 });
+  });
+  const y2 = TOP + th + 0.3;
+  darkNote(s, M, y2, CW, BOTTOM - y2, "Building a lane is not the same as using it.", "Agencies spend heavily on bicycle facilities, yet rarely measure where cyclists actually ride or which way they go.", 20);
+  s.addNotes("Cities spend a lot on bicycle facilities, and part of what that money should buy is safety. Riding on the wrong side of the road was the primary factor in 13.6 percent of serious bicycle crashes in California in 2023. And building a lane does not mean people use it. The standard urban dataset for cycling is a count. A count cannot see either problem. So I needed a different dataset.");
+}
+{
+  const s = content("Backup", "BACKUP", "Backup: direction from the flow arrow");
+  const iw = 6.9, ih = iw / (2100 / 1208);
+  s.addImage({ path: IMG("figure3.jpg"), x: M, y: TOP, w: iw, h: ih, altText: "Two events. Top: a cyclist riding with the flow. Bottom: a cyclist riding against the flow on the sidewalk", objectName: "Two verification images" });
+  text(s, "Pink: the rider's movement between the stills. Orange: the flow arrow. Top cosine +1.00, bottom " + MINUS + "0.94.", { x: M, y: TOP + ih + 0.1, w: iw, h: 0.4, fontSize: 12, color: C.text2, valign: "middle" });
+  const rx = M + iw + 0.4, rw = CW - iw - 0.4;
+  text(s, "Cosine between movement and flow arrow", { x: rx, y: TOP, w: rw, h: 0.5, fontSize: 16, bold: true, valign: "middle" });
+  const sy = TOP + 0.65, shh = 0.62;
+  let sx = rx;
+  [["Wrong-way", 0.25, C.accent3], ["Crossing", 0.5, C.accent4], ["With flow", 0.25, C.accent1]].forEach((g) => {
+    const w = rw * g[1];
+    s.addShape(S.RECTANGLE, { x: sx, y: sy, w: w - 0.03, h: shh, fill: { color: g[2] }, line: { type: "none" }, objectName: nm("Scale segment") });
+    text(s, g[0], { x: sx, y: sy, w: w - 0.03, h: shh, fontSize: 13, bold: true, color: C.background1, align: "center", valign: "middle" });
+    sx += w;
+  });
+  [[MINUS + "1", 0, "left", 0], [MINUS + "0.5", 0.25, "center", -0.4], ["+0.5", 0.75, "center", -0.4], ["+1", 1, "right", -0.8]].forEach((t) => text(s, t[0], { x: rx + rw * t[1] + t[3], y: sy + shh + 0.05, w: 0.8, h: 0.3, fontSize: 12, color: C.text2, align: t[2], valign: "middle" }));
+  const cy = sy + shh + 0.55, cg = 0.2, chh = (BOTTOM - cy - 2 * cg) / 3;
+  [["Only inside one double shot", "Why: across triggers, two riders get mixed up."], ["Only with real movement", "Why: under 40 px, jitter decides the sign."], ["Otherwise: unknown", "The event still counts and keeps its facility."]].forEach((c, i) => {
+    const y = cy + i * (chh + cg), last = i === 2;
+    card(s, rx, y, rw, chh, last ? C.text1 : C.background2);
+    text(s, [{ text: c[0], options: { bold: true, fontSize: 15, color: last ? C.accent5 : C.text1, breakLine: true } }, { text: c[1], options: { fontSize: 13, color: last ? C.background1 : C.text2 } }], { x: rx + 0.25, y, w: rw - 0.5, h: chh, valign: "middle", paraSpaceAfter: 2 });
+  });
+  s.addNotes("The last variable is direction. I take the rider's movement between the two stills, the pink arrow, and compare it with the flow arrow from the ROI, in orange, using a cosine. Near plus one is with the flow, near minus one is against it, and in between the rider is crossing the street. Two conditions, each with a reason: only inside one double shot, because across triggers two different riders get mixed up; and only with at least 40 pixels of movement, because below that, jitter decides the sign. Everything else is labelled unknown, but still counts and keeps its facility.");
+}
+{
+  const s = content("Backup", "BACKUP", "Backup: three location types");
   const groups = [
     ["Bike-lane dominant", "BL", (a, b) => b.bl - a.bl, C.accent1, "9 deployments, 924 events", "Mean wrong-way rate 0.11"],
     ["Mixed", "MX", (a, b) => b.bl - a.bl, C.accent4, "4 deployments, 425 events", "Mean wrong-way rate 0.33"],
@@ -659,7 +859,7 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes("Each bar is one deployment, split into the share of riders on the sidewalk, in the bike lane and in the travel lane. A simple rule turns that into a location type: a facility is dominant if it has at least 0.6 of riders and leads the next by 0.2. Nine deployments are bike-lane dominant, six sidewalk dominant, four mixed. Travel-lane riding is rare everywhere. And presence is not use: 18 of the 19 deployments have a bike lane in view, yet six are sidewalk dominant. The grouping is stable: K-means on the same shares gives exactly the same three groups.");
 }
 {
-  const s = content("Insight", "INSIGHT", "Finding 2: wrong-way is a sidewalk story");
+  const s = content("Backup", "BACKUP", "Backup: wrong-way by facility");
   const rowsD = [["Bike lane", C.accent1, 0.046, "4.6%", `55${NB}of${NB}1,195 bike lane riders went against the flow`], ["Sidewalk", C.accent2, 0.496, "49.6%", `360${NB}of${NB}726 sidewalk riders went against the near-side flow`]];
   const rh = 1.55, gap = 0.3, tx = M + 2.0, tw = 7.1;
   rowsD.forEach((r, i) => {
@@ -678,7 +878,7 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes("The main result, from the hand count. Riders in the bike lane went against traffic in 4.6 percent of cases, 55 of 1,195. Riders on the sidewalk did so in 49.6 percent, 360 of 726, close to a coin flip, which is what you expect on a facility with no direction markings. I report it as measured behaviour, not violations, because the rules depend on things like rider age that a still image cannot show.");
 }
 {
-  const s = content("Insight", "INSIGHT", "Finding 2: it holds across locations");
+  const s = content("Backup", "BACKUP", "Backup: it holds across locations");
   const sub = DATA.rows.filter((r) => r.total >= 10);
   const xs = sub.map((r) => pct(r.sw)).concat(DATA.tbag_sw);
   const y1 = sub.map((r) => pct(r.ww)).concat(DATA.tbag_sw.map(() => null));
@@ -701,52 +901,6 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes("Location by location, the more riders on the sidewalk, the higher the wrong-way rate, with a rank correlation of 0.87. The orange points are a completely separate dataset: the Tempe Bicycle Action Group's 2024 volunteer count at 16 intersections, collected by people standing at corners in peak hours. Same pattern, correlation 0.79. Two independent datasets agree.");
 }
 {
-  const s = content("Close", "WRAP-UP", "Limits: the biggest gap is in the raw data");
-  const lw = 6.2;
-  card(s, M, TOP, lw, 1.05, C.accent3);
-  text(s, "14.7%", { x: M + 0.25, y: TOP, w: 1.9, h: 1.05, fontSize: 34, bold: true, color: C.background1, valign: "middle" });
-  text(s, `of events get an automated direction (268${NB}of${NB}1,823). The rest are unknown.`, { x: M + 2.2, y: TOP + 0.08, w: lw - 2.4, h: 0.9, fontSize: 14, color: C.background1, valign: "middle" });
-  s.addChart(pres.charts.BAR, [{ name: "Share of unknown-direction events", labels: RO.UNKNOWN.labels, values: RO.UNKNOWN.values }], {
-    x: M, y: TOP + 1.2, w: lw, h: CH - 1.2, barDir: "bar", barGapWidthPct: 55, chartColors: [H.accent4],
-    showTitle: true, title: `Why the direction is unknown (% of ${RO.fmt(RO.UNKNOWN.n)} events)`, titleFontFace: "+mn-lt", titleFontSize: 14, titleColor: H.dk1,
-    showLegend: false, showValue: true, dataLabelPosition: "outEnd", dataLabelFontFace: "+mn-lt", dataLabelFontSize: 12, dataLabelColor: H.dk1, dataLabelFormatCode: '0"%"',
-    catAxisOrientation: "maxMin", catAxisLabelFontFace: AX.fontFace, catAxisLabelColor: AX.color, catAxisLabelFontSize: AX.size,
-    valAxisHidden: true, valAxisMaxVal: 60, valAxisMinVal: 0, valGridLine: { style: "none" }, catGridLine: { style: "none" },
-    altText: "Bar chart of why direction is unknown: " + RO.UNKNOWN.labels.map((l, i) => `${l} ${RO.UNKNOWN.values[i]} percent`).join(", "), objectName: "Unknown direction chart",
-  });
-  const rx = M + lw + 0.35, rw = CW - lw - 0.35, h1 = 2.55;
-  card(s, rx, TOP, rw, h1);
-  text(s, "Other limits", { x: rx + 0.25, y: TOP + 0.12, w: rw - 0.5, h: 0.4, fontSize: 16, bold: true, valign: "middle" });
-  bullets(s, ["One city, one season (Tempe, Jan" + NDASH + "Apr 2023)", "Some camera clocks are offset", "One person did the hand count", "Only the near side of the street"], { x: rx + 0.25, y: TOP + 0.6, w: rw - 0.5, h: h1 - 0.75, fontSize: 14, color: C.text2, paraSpaceAfter: 5 });
-  const y2 = TOP + h1 + 0.2;
-  card(s, rx, y2, rw, BOTTOM - y2, C.text1);
-  text(s, "Next", { x: rx + 0.25, y: y2 + 0.12, w: rw - 0.5, h: 0.4, fontSize: 16, bold: true, color: C.accent5, valign: "middle" });
-  bullets(s, ["Read heading from a single still", "Correct each clock, then study time of day", "Repeat in other cities"], { x: rx + 0.25, y: y2 + 0.6, w: rw - 0.5, h: BOTTOM - y2 - 0.75, fontSize: 14, color: C.background1, paraSpaceAfter: 5 });
-  s.addNotes(`The biggest limit is a gap in the raw data itself. Only 14.7 percent of events get an automated direction. The diagnostic file says why: ${RO.UNKNOWN.values[0]} percent of the unknown ones simply have no second still on disk, ${RO.UNKNOWN.values[1]} percent have the pair but the rider was missed in one still, ${RO.UNKNOWN.values[2]} percent were held back on purpose, and ${RO.UNKNOWN.values[3]} percent moved too little. I tried trusting the held-back pairs and it failed, because two riders in a queue swap places between stills. Other limits: one city and one season, offset clocks, a single hand counter, and only the near side of the street. Next: read heading from a single image, correct each clock, and repeat in other cities.`);
-}
-{
-  sec("Close");
-  const s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "Close" });
-  s.addText("SUMMARY", { placeholder: "body" });
-  s.addText("Three takeaways", { placeholder: "title" });
-  const items = [
-    ["5,094 " + String.fromCharCode(8594) + " 1,823", "Cheap stills can become street-level data.", "Six tables from pixels to places; the counts reach 92.9% of a full hand count."],
-    ["8 raw-data issues", "Raw data need a quality ledger.", "Missing second stills, parked bikes, offset clocks: each one found, fixed and logged."],
-    ["4.6% vs 49.6%", "Wrong-way riding is a sidewalk story.", "Rare in bike lanes, a coin flip on sidewalks, and an independent dataset agrees."],
-  ];
-  const gap = 0.3, cw = (CW - 2 * gap) / 3, ch = 3.75;
-  items.forEach((it, i) => {
-    const x = M + i * (cw + gap);
-    s.addShape(S.ROUNDED_RECTANGLE, { x, y: TOP, w: cw, h: ch, rectRadius: 0.08, fill: { color: C.text2 }, line: { type: "none" }, objectName: nm("Takeaway card") });
-    text(s, it[0], { x: x + 0.3, y: TOP + 0.25, w: cw - 0.6, h: 0.8, fontSize: 30, bold: true, color: C.accent5, valign: "middle" });
-    text(s, it[1], { x: x + 0.3, y: TOP + 1.2, w: cw - 0.6, h: 0.75, fontSize: 18, bold: true, color: C.background1 });
-    text(s, it[2], { x: x + 0.3, y: TOP + 2.05, w: cw - 0.6, h: ch - 2.25, fontSize: 16, color: C.background2 });
-  });
-  text(s, "Questions?", { x: M, y: TOP + ch + 0.35, w: 6, h: 0.7, fontSize: 30, bold: true, color: C.background1, valign: "middle" });
-  text(s, "aohe@ufl.edu", { x: M + 6, y: TOP + ch + 0.35, w: CW - 6, h: 0.7, fontSize: 16, color: C.background2, align: "right", valign: "middle" });
-  s.addNotes("Three takeaways. One: cheap trail-camera stills can become street-level cycling data, through six tables from pixels to places, and the counts reach 92.9 percent of a complete hand count. Two: raw data need a quality ledger. Missing second stills, parked bikes, offset clocks: each was found, fixed and logged. Three: the data say wrong-way riding is a sidewalk story, and an independent dataset agrees. Thank you.");
-}
-{
   const s = content("Backup", "BACKUP", "Backup: five datasets, one raw");
   const hdr = ["Dataset", "Role", "One record is", "Size", "Coverage"];
   const rows = [
@@ -760,6 +914,29 @@ const imgH = (w, px, py) => w * py / px;
   const y2 = TOP + 0.62 * 6 + 0.3;
   darkNote(s, M, y2, CW, BOTTOM - y2, "Only the stills are raw.", "Everything else is made from them, or made to check them.", 16);
   s.addNotes("There are five datasets in this project, and only one of them is raw. The raw input is the trail-camera stills: 5,094 images in the 19 deployments I analysed. The facility annotation is a small layer I drew on top of each camera view. The hand count is my ground truth: I went through every capture and tallied each cyclist by facility and direction. The pipeline output is what my code derives from the stills. And the Tempe Bicycle Action Group volunteer count is an external dataset I use as an independent check.");
+}
+{
+  const s = content("Backup", "BACKUP", "Backup: what the raw data give, and what I built");
+  const lw = 6.6;
+  const qs = [
+    ["1", "Do cyclists use the facilities that are there?", "Needs: the facility of every passing cyclist, at many locations."],
+    ["2", "More bike lane use, less wrong-way riding?", "Needs: the facility and the travel direction of every cyclist."],
+  ];
+  const qh = (CH - 0.25) / 2;
+  qs.forEach((q, i) => {
+    const y = TOP + i * (qh + 0.25);
+    card(s, M, y, lw, qh);
+    badge(s, q[0], M + 0.3, y + 0.35, 0.56);
+    text(s, q[1], { x: M + 1.15, y: y + 0.3, w: lw - 1.4, h: 0.66, fontSize: 18, bold: true, valign: "middle" });
+    text(s, q[2], { x: M + 1.15, y: y + 1.05, w: lw - 1.4, h: qh - 1.2, fontSize: 15, color: C.text2 });
+  });
+  const rx = M + lw + 0.4, rw = CW - lw - 0.4;
+  card(s, rx, TOP, rw, CH, C.text1);
+  text(s, "What the raw data give", { x: rx + 0.35, y: TOP + 0.25, w: rw - 0.7, h: 0.4, fontSize: 17, bold: true, color: C.accent5, valign: "middle" });
+  bullets(s, ["Pixels", "A timestamp per image"], { x: rx + 0.35, y: TOP + 0.75, w: rw - 0.7, h: 0.85, fontSize: 15, color: C.background1 });
+  text(s, "What I had to build from them", { x: rx + 0.35, y: TOP + 1.85, w: rw - 0.7, h: 0.4, fontSize: 17, bold: true, color: C.accent5, valign: "middle" });
+  bullets(s, ["Which pixels are a cyclist", "Which stills show the same cyclist", "Which facility each cyclist used", "Which way each cyclist went", "One row per camera to compare places"], { x: rx + 0.35, y: TOP + 2.35, w: rw - 0.7, h: CH - 2.55, fontSize: 15, color: C.background1 });
+  s.addNotes("So I ask two questions. Do cyclists use the facilities that are there? And where more of them use the bike lane, is there less wrong-way riding? To answer them I need, for every passing cyclist, the facility and the travel direction, at many locations. The raw data give me neither. They give me pixels and a timestamp per image. Everything on the right I had to build, and that is what most of this talk is about.");
 }
 {
   const s = content("Backup", "BACKUP", "Backup: raw-data issues and fixes");

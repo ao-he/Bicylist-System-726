@@ -34,8 +34,10 @@
 ## 4. 期末汇报（URP6295 Urban Data Structure Basics）
 
 - 文件：`slides/Final_Project_Presentation_AoHe.pptx`（PDF 预览同名 `.pdf`）。
-- 结构：20 页主体（约 15 分钟）+ 16 页备用。主线按工作流程 7 步走，第 4 页先预告，后面每页顶部进度条编号一致：
+- 结构：20 页主体（约 15 分钟）+ 21 页备用。按课程主题，重点是数据和数据结构，背景、技术细节和研究发现都已压缩。主线按工作流程 7 步走，第 4 页先预告（每步写明输出表和“一行代表什么”），后面每页顶部进度条编号一致：
   1 INPUT → 2 DETECT → 3 CLEAN → 4 STRUCTURE → 5 OUTPUT → 6 CHECK → 7 INSIGHT。
+- 数据结构相关页：数据模型（六张表的观测单位、主键和 1:N 关系）、`riders.csv` 表契约、连接页（同一机位四种写法；原始键 join 匹配 0 行，统一成 `loc_XX` 后 19/19 一对一匹配，已用真实文件验证）、“表格装不下的两张图”。
+- 网页预览（app 里可看）：https://claude.ai/artifact/UfgnumpyUthE2my5UZpUL2
 - 生成源码：`slides/deck_src/`（`build_urban.js` + 用到的全部真实数据和图片），说明见 `slides/deck_src/README.md`。
 - Vivian 的要求：以数据为主线；技术一句话带过但要讲清原理；展示原始数据及其如何变成可用数据；输入部分要有时间线。
 - ROI 讲“为什么”的那页用的是真实数据：骑行者 86 的检测框叠在 loc_04 的真实多边形上，底边 5 个投票点都在人行道。
