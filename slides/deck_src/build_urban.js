@@ -302,6 +302,28 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes("The data come from motion-triggered trail cameras that an Arizona State University project placed at 25 locations in Tempe, from January to April 2023. Some cameras were moved, which gives 29 deployments. I set ten aside: six face a street crossing, where direction is not defined, three could not be annotated, and one has no usable photos. That leaves 19 deployments at 17 locations, the blue markers.");
 }
 {
+  const s = content("Intro", "PROJECT SETTING", "The 10 deployments set aside, and why");
+  const pw = 2.68, ph = pw * 544 / 960, gx = (CW - 4 * pw) / 3, hh = 0.36, cap = 0.26;
+  const rowH = hh + 0.06 + ph + cap, y2 = BOTTOM - rowH;
+  const rows = [
+    [TOP, [["05", "excl_05.jpg"], ["05-2", "excl_05-2.jpg"], ["07", "excl_07.jpg"], ["07-2", "excl_07-2.jpg"]]],
+    [y2, [["01", "excl_01.jpg"], ["20", "excl_20.jpg"], ["22", "excl_22.jpg"], ["14", "excl_14.jpg"]]],
+  ];
+  const head = (x, y, w, t, b, fill) => {
+    card(s, x, y, w, hh, fill);
+    text(s, [{ text: t, options: { bold: true, color: C.background1 } }, { text: b, options: { color: C.background2 } }], { x: x + 0.12, y, w: w - 0.24, h: hh, fontSize: 12, valign: "middle", margin: 0 });
+  };
+  head(M, TOP, CW, "Street crossing (6):  ", "riders mostly cross the street, so with or against traffic is undefined. Loc 03 and 09 not shown.", C.accent3);
+  head(M, y2, 3 * pw + 2 * gx, "No reliable street map (3):  ", "the facilities could not be annotated reliably.", C.text2);
+  head(M + 3 * (pw + gx), y2, pw, "No usable captures (1)", "", C.text1);
+  rows.forEach(([y, ps]) => ps.forEach((p, i) => {
+    const x = M + i * (pw + gx), yy = y + hh + 0.06;
+    s.addImage({ path: IMG(p[1]), x, y: yy, w: pw, h: ph, altText: `Reference camera view at Loc ${p[0]}, a deployment set aside`, objectName: nm("Excluded view") });
+    text(s, "Loc " + p[0], { x, y: yy + ph, w: pw, h: cap, fontSize: 11, bold: true, color: C.text1, valign: "middle", margin: 0 });
+  }));
+  s.addNotes("Ten deployments were set aside, and each one has a written reason. Six, like these four, mostly show people crossing the street. For a crossing, with or against traffic has no meaning, so the direction column cannot be filled. Three could not be annotated reliably, so there was no trustworthy street map to join. And one camera produced no usable photos. In data terms, dropping rows is a decision: it is written down with its reason, not done silently.");
+}
+{
   const s = content("Intro", "THE ANNOTATION LAYER", "What is an ROI? A map on each camera view");
   const iw = 7.3, ih = iw * 1088 / 1920;
   s.addImage({ path: IMG("roi.jpg"), x: M, y: TOP, w: iw, h: ih, altText: "Camera view at Loc 04 with the ROI drawn on it: sidewalk in blue, bike lane in green, travel lane in red, and a black arrow for the direction of traffic", objectName: "ROI example" });
