@@ -174,7 +174,7 @@ const imgH = (w, px, py) => w * py / px;
   s.addText("Where cyclists ride, and which way", { placeholder: "title" });
   s.addText("Turning 5,094 trail-camera stills into street-level cycling data", { placeholder: "body" });
   text(s, [{ text: "Ao He", options: { bold: true, breakLine: true } }, { text: "University of Florida", options: { breakLine: true } }, { text: "URP6295 Urban Data Structure Basics" }], { x: M, y: 5.45, w: 6.1, h: 1.1, fontSize: 16, color: C.background2 });
-  s.addNotes("Hi everyone, I'm Ao. My project is really about data. I started with nothing but photos from cheap trail cameras on Tempe streets. Today I'll show you what that raw data looks like, how I turned it into tables you can actually analyze, how I checked those tables, and what they tell us about where cyclists ride, and which way.");
+  s.addNotes("Hi, I'm Ao. My project is about where cyclists ride, and which way. I turned 5,094 trail-camera photos into data. Today I'll show you the raw data, how I cleaned and organized it, and what it tells us.");
 }
 {
   const s = content("Intro", "BACKGROUND AND SIGNIFICANCE", "Why this project: a lane built is not a lane used");
@@ -192,7 +192,7 @@ const imgH = (w, px, py) => w * py / px;
   });
   const y2 = TOP + th + 0.3;
   darkNote(s, M, y2, CW, BOTTOM - y2, "Building a lane is not the same as using it.", "Agencies rarely measure where cyclists ride or which way they go. This project gives planners a low-cost screen for places where riding has moved to the sidewalk, before crash records reveal them.", 17);
-  s.addNotes("So why does this matter? The U.S. now spends about 1.44 billion dollars a year on bike and pedestrian projects, almost double what it spent before 2021. But building a bike lane doesn't mean people use it. In California, riding on the wrong side of the road is the main cause in 13.6 percent of serious bike crashes. And in one video study, 64 percent of cyclists didn't ride in the bike lane, even though one was right there. So if we can measure where people ride and which way they go, cheaply and at lots of places, cities can find the problem spots before the crashes happen.");
+  s.addNotes("First, why this project. Three numbers. 1.44 billion dollars: what the U.S. spends every year on bike and walking projects. 13.6 percent: the share of serious bike crashes in California caused by riding on the wrong side of the road. 64 percent: in one study, the share of cyclists who did not use the bike lane that was right there. So, building a lane is not the same as using it. My project gives cities a cheap way to check.");
 }
 {
   const s = content("Intro", "RESEARCH BACKGROUND AND QUESTIONS", "Research questions, and the data they need");
@@ -229,7 +229,7 @@ const imgH = (w, px, py) => w * py / px;
   });
   const ny = TOP + hh + 0.1 + 4 * (rh + rg) + 0.12;
   darkNote(s, rx, ny, rw, BOTTOM - ny, "The data gap:", "no existing source gives facility and direction at many sites. This project builds that dataset from cheap still cameras.", 14);
-  s.addNotes("I have two questions. One: do cyclists actually use the facilities that are there? Two: where more people use the bike lane, is there less wrong-way riding? To answer both, I need to know, for every cyclist, where they rode and which direction they went, at many locations. Existing data can't give me that. Counts only give volumes. Video covers one street at a time. GPS can't tell a bike lane from the sidewalk next to it. So I had to build that dataset myself.");
+  s.addNotes("I have two questions. Q1: do cyclists use the facilities that are there? Q2: where more people ride in the bike lane, is there less wrong-way riding? To answer them, I need the facility and the direction of every cyclist, at many places. The table on the right shows that existing data can't do this: every row has an empty circle. This project, the last row, covers all four.");
 }
 {
   const s = content("Input", "THE RAW DATA", "The raw data: what the cameras wrote to disk");
@@ -252,7 +252,7 @@ const imgH = (w, px, py) => w * py / px;
     const y = TOP + 0.65 + i * 0.72;
     text(s, [{ text: f[0], options: { bold: true, fontSize: 20, color: C.background1, breakLine: true } }, { text: f[1], options: { fontSize: 12, color: C.background2 } }], { x: rx + 0.25, y, w: rw - 0.5, h: 0.68, valign: "top" });
   });
-  s.addNotes("This is what the raw data looks like, exactly as the cameras saved it. Each file is just a JPEG with a timestamp. For the 19 deployments I analyzed, that's 5,094 photos. There are no labels, no IDs, nothing. Everything else, I had to build. The first table I made is simple: one row per photo, with the file name and the time.");
+  s.addNotes("This is my raw data. Eight cameras, one photo each, exactly as the camera saved it. In total, 5,094 photos. No labels, no IDs, no tracks. Below is the first table I built from them: one row per photo, with the file name and the time.");
 }
 {
   const s = content("Input", "THE RAW DATA", "Raw metadata: what one file carries");
@@ -267,7 +267,7 @@ const imgH = (w, px, py) => w * py / px;
   dataTable(s, ["Field", "Value"], rows, { x: rx, y: TOP + 0.38, w: rw, colW: [1.35, rw - 1.35], rowH: 0.36, fontSize: 13, align: ["left", "left"] });
   const y2 = TOP + 0.38 + 0.36 * 8 + 0.25;
   darkNote(s, rx, y2, rw, BOTTOM - y2, "What I use:", "the pixels and the time. Nothing else.", 15);
-  s.addNotes("Let's zoom into one file. Besides the picture itself, every JPEG carries some hidden information, called EXIF metadata: the camera model, when it was taken, the image size. The camera also prints a little status bar at the bottom of the photo. Out of all this, I only use two things: the pixels and the time.");
+  s.addNotes("Here is one photo up close. On the right is the hidden information inside the file, called EXIF metadata: camera model, time taken, size, exposure. The black bar at the bottom is printed by the camera: date, time and temperature. From all of this, I only use two things: the picture and the time.");
 }
 {
   const s = content("Intro", "PROJECT SETTING", "Where the data come from: 19 cameras in Tempe");
@@ -299,7 +299,7 @@ const imgH = (w, px, py) => w * py / px;
   });
   const dy = TOP + 2 * (cellH + g), dh = BOTTOM - dy;
   darkNote(s, rx, dy, rw, dh, "Jan" + NDASH + "Apr 2023, day and night.", "10 deployments set aside: 6 face a street crossing, 3 could not be annotated reliably, 1 had no usable captures.", 12);
-  s.addNotes("The cameras come from an Arizona State University project: 25 locations around Tempe, from January to April 2023. I put every camera on OpenStreetMap, and these numbers link four of them to a real photo from that spot. Some cameras were moved partway through, so we get 29 deployments. I used 19 of them, the blue ones.");
+  s.addNotes("Where are the cameras? This is Tempe on OpenStreetMap. Each marker is one camera. The yellow numbers match the four photos on the right, so you can see what each place looks like. There were 29 deployments. I set 10 aside and analyzed 19, the blue markers.");
 }
 {
   const s = content("Intro", "PROJECT SETTING", "The 10 deployments set aside, and why");
@@ -321,7 +321,7 @@ const imgH = (w, px, py) => w * py / px;
     s.addImage({ path: IMG(p[1]), x, y: yy, w: pw, h: ph, altText: `Reference camera view at Loc ${p[0]}, a deployment set aside`, objectName: nm("Excluded view") });
     text(s, "Loc " + p[0], { x, y: yy + ph, w: pw, h: cap, fontSize: 11, bold: true, color: C.text1, valign: "middle", margin: 0 });
   }));
-  s.addNotes("So what about the other ten? Each one was dropped for a written reason. Six mostly show people crossing the street. And if you're crossing, with traffic or against traffic doesn't mean anything, so I simply can't fill in the direction. Three didn't have a reliable street map, and one camera gave no usable photos. The point here is: dropping data is a decision. You write down why. You don't just quietly delete it.");
+  s.addNotes("Here are the ten I set aside, and why. Top row: street crossings. People cross the road here, so with or against traffic has no meaning. Bottom left: places where I couldn't draw a reliable street map. Bottom right: a camera with no usable photos. Every dropped deployment has a written reason.");
 }
 {
   const s = content("Intro", "THE ANNOTATION LAYER", "What is an ROI? A map on each camera view");
@@ -342,7 +342,7 @@ const imgH = (w, px, py) => w * py / px;
   const y3 = y2 + h2 + 0.18;
   card(s, rx, y3, rw, BOTTOM - y3);
   text(s, [{ text: "Why: ", options: { bold: true, color: C.accent1 } }, { text: "a computer sees only pixels. The ROI turns a pixel into a place, and a movement into with or against traffic.", options: { color: C.text1 } }], { x: rx + 0.2, y: y3 + 0.04, w: rw - 0.4, h: BOTTOM - y3 - 0.08, fontSize: 12, valign: "middle" });
-  s.addNotes("Before the workflow, one more thing I made by hand: the ROI, which stands for region of interest. For each camera, I drew three shapes on its view: the sidewalk in blue, the bike lane in green, the car lane in red. Then an arrow for the traffic direction, which I set by watching the cars. The file behind it is tiny, just lists of points. But it's important: a computer only sees pixels. This map is what turns a pixel into a place.");
+  s.addNotes("Next, the ROI, which means region of interest. It's a map I drew on each camera's view. Blue is the sidewalk, green is the bike lane, red is the car lane. The black arrow is the traffic direction. On the right is the file: just lists of points. Why do we need it? The computer only sees pixels. The ROI tells it which pixels are sidewalk and which are bike lane.");
 }
 {
   const s = content("Intro", "ROADMAP", "Workflow: seven steps, in the order of this talk");
@@ -369,7 +369,7 @@ const imgH = (w, px, py) => w * py / px;
     text(s, st[2], { x: M + CW - 5.0, y, w: 3.05, h: rh, fontSize: 12, bold: true, color: out ? C.accent5 : C.accent6, valign: "middle", fontFace: /\.csv$/.test(st[2]) ? "Courier New" : undefined });
     text(s, st[3], { x: M + CW - 1.85, y, w: 1.75, h: rh, fontSize: 13, bold: true, valign: "middle" });
   });
-  s.addNotes("Here's the whole workflow, and it's also the order of the rest of my talk. Each step takes a table in and gives a table out. And look at the last column: what one row means keeps changing, from a photo, to a box, to a rider, to a camera. That change is really the data structure of this project.");
+  s.addNotes("This is my workflow, seven steps, and it's also the order of my talk. Look at the last column, one row is. It keeps changing: an image, a box, a clean box, a rider, a camera. That's the data structure of this project. And each step writes out one table, shown in the middle column.");
 }
 {
   const s = content("Intro", "THE WORKFLOW ON ONE RIDER", "Follow one rider: from photo to a row of data");
@@ -405,7 +405,7 @@ const imgH = (w, px, py) => w * py / px;
   });
   const by = TOP + ph + 0.2;
   darkNote(s, M, by, CW, BOTTOM - by, "The same steps, for every rider:", `${RO.fmt(RO.TOTALS.ev)} rows like this one, from ${RO.fmt(RO.TOTALS.img)} photos at 19 cameras. Real images from Loc 04; the box and arrows are drawn by the pipeline.`, 14);
-  s.addNotes("Let's follow one real rider at location 4. Step one: the computer draws a box around the bike. Step two: I lay my street map on top, and all five points under the box land on the sidewalk. Step three: the camera took another photo three seconds later. Same clothes, so it's the same person. Step four: they're moving one way, traffic goes the other way, so they're riding the wrong way. And step five: all of that becomes one row of data. Do this for everyone, and you get 1,823 rows.");
+  s.addNotes("Let me run the whole workflow on one rider. One: the computer finds the bike and draws a box. Two: I put the ROI on top; the bottom of the box is on the sidewalk. Three: two photos, three seconds apart, same clothes, so same person. Four: pink is the rider's movement, orange is traffic. Opposite, so wrong-way. Five: it all becomes one row in riders.csv.");
 }
 {
   const s = content("Clean", "CLEAN", "Raw to clean: what is removed, and why");
@@ -432,7 +432,7 @@ const imgH = (w, px, py) => w * py / px;
   const y2 = TOP + ch + 0.3;
   card(s, M, y2, CW, BOTTOM - y2, C.text1);
   text(s, [{ text: "Result  ", options: { bold: true, color: C.accent5 } }, { text: "detections_riders.csv: clean bicycle boxes. ", options: { color: C.background1, bold: true } }, { text: "Every removed or added box is a row in an audit file, so any cleaning decision can be re-checked.", options: { color: C.background2 } }], { x: M + 0.3, y: y2, w: CW - 0.6, h: BOTTOM - y2, fontSize: 15, valign: "middle" });
-  s.addNotes("Of course, raw detections are messy, so I clean them, and every removal gets logged with a reason. I remove photos outside the study period, double boxes on the same bike, parked bikes that get photographed again and again, and fixed false alarms, like tree leaves at night that look like a bike. And one step actually adds data back: if a rider was missed in one photo of a pair, I go back and look again.");
+  s.addNotes("The raw detections are messy, so I clean them. Read the cards left to right. Remove photos outside the study period. Remove double boxes on one bike. Remove parked bikes. Remove fixed false alarms, like tree leaves at night. And the last card adds back riders the computer missed. Each card says why, and the rule. Every change is saved in an audit file.");
 }
 {
   const s = content("Structure", "STRUCTURE", "The ROI join: how a box gets its facility");
@@ -454,7 +454,7 @@ const imgH = (w, px, py) => w * py / px;
   });
   const by = iy + ih + 0.18, J = JOIN.R86_second.box;
   darkNote(s, M, by, CW, BOTTOM - by, "Result:", `box (${J[0]}, ${J[1]})${NDASH}(${J[2]}, ${J[3]}) px  ${String.fromCharCode(8594)}  facility = sidewalk. A map adds a column to the table: a spatial join.`, 15);
-  s.addNotes("Now we use the ROI. Why the bottom of the box? Because that's where the wheels touch the ground. The rider's body overlaps the lanes behind them, so it would fool us. So five points along the bottom check the map, and the majority wins. Here, all five say sidewalk. In data terms, a map just added a new column to my table. That's a spatial join.");
+  s.addNotes("Now I use the ROI. Which part of the street is this rider on? Step one: use the bottom of the box, because that's where the wheels are. Step two: five points on that edge check the map. Step three: majority wins. Here, all five are on the sidewalk. So the ROI adds a new column, facility, to the table. That's a spatial join.");
 }
 {
   const s = content("Output", "OUTPUT", "Data model: six tables, their units and keys");
@@ -501,7 +501,7 @@ const imgH = (w, px, py) => w * py / px;
     { text: "location", options: { fontSize: 12, fontFace: "Courier New", bold: true } },
     { text: " comes from the folder name, not from the files.", options: { fontSize: 12, color: C.text2 } },
   ], { x: M + 0.25, y: y2 + 0.06, w: 2 * bw + gap - 0.5, h: bh2 - 0.12, valign: "middle", paraSpaceAfter: 2 });
-  s.addNotes("Here's the full data model: six tables, each with its own unit and its own key. Across the top, it goes from detailed to summary: 5,094 photos, then boxes, then 1,823 riders, then 19 cameras. Two side tables connect by camera: the street map and my hand count. One catch: the location isn't inside the raw files at all. It only comes from the folder name.");
+  s.addNotes("Now all the tables together. Top row, left to right: photos, boxes, riders, cameras. Each arrow means many to one: many boxes become one rider, many riders become one camera. The small pictures show what one row looks like. Below, two more tables join on the camera: the ROI files and my hand count.");
 }
 {
   const s = content("Output", "OUTPUT", "Table contract: riders.csv");
@@ -529,7 +529,7 @@ const imgH = (w, px, py) => w * py / px;
     "dwell_s is NaN with fewer than two timed boxes.",
     "orientation is always empty: drop it.",
   ], { x: rx + 0.25, y: TOP + 0.65, w: rw - 0.5, h: CH - 0.8, fontSize: 13, color: C.background1, paraSpaceAfter: 8 });
-  s.addNotes("This is the contract for my main table: the rules for using it correctly. One row means one cyclist passing one camera once. The key is location plus rider ID, because the IDs restart at every camera. Don't average pixel distances, because a pixel means a different distance at each camera. And watch out for missing values: if you fill blank wrong-way flags with false, you'll quietly make the wrong-way rate look lower than it is.");
+  s.addNotes("This is the rulebook for my main table, riders.csv. At the top: one row is one cyclist passing one camera once, and the key is location plus rider ID. The middle table says which columns are safe to average; pixel distances are not. On the right are the missing-value rules. For example, never fill a blank wrong-way flag with False, or the rate will look too low.");
 }
 {
   const s = content("Output", "OUTPUT", "Group by camera: what the pipeline produced");
@@ -566,7 +566,7 @@ const imgH = (w, px, py) => w * py / px;
     });
   });
   source(s, SRC, y1 + 0.05);
-  s.addNotes("Then I group everything by camera. In total: 5,094 photos, 1,823 rider events, 268 with a known direction, and 49 of those were wrong-way. I checked all 49 by eye. That big gray block is riders with no automatic direction, mostly because the second photo just doesn't exist in the raw data.");
+  s.addNotes("Grouped by camera, here is the output. Top row: 5,094 photos, 1,823 riders, 268 with a direction, 49 wrong-way, all checked by eye. Bottom left: most riders are in the bike lane, about a third on the sidewalk. Bottom right: for most riders the computer can't tell the direction, the gray bar, mostly because the second photo is missing.");
 }
 {
   const s = content("Check", "CHECK", "Join: one camera, four spellings");
@@ -588,12 +588,12 @@ const imgH = (w, px, py) => w * py / px;
     text(s, t[0], { x: x + 0.15, y: ty + 0.2, w: half - 0.3, h: 0.8, fontSize: 36, bold: true, color: t[2], align: "center", valign: "middle" });
     text(s, t[1], { x: x + 0.2, y: ty + 1.05, w: half - 0.4, h: th - 1.15, fontSize: 13, color: C.text2, align: "center" });
   });
-  s.addNotes("To check my results, I had to join them with my hand count, and that's where I hit a classic problem. The same camera is written in four different ways: loc underscore zero four, zero four, capital Loc underscore four. If you join on those raw names, zero rows match. Zero! Once I cleaned them into one format, and kept them as text so zero four doesn't turn into the number four, all 19 matched perfectly.");
+  s.addNotes("To check this output, I join it with my hand count. The problem: the same camera is written in different ways, as the table shows. Join on the raw names, and zero rows match. After one simple rule, loc underscore plus two digits, read as text, all 19 match, one to one. Lesson: fix your keys before you join.");
 }
 {
-  const s = content("Check", "CHECK", "Check: the derived data against a full hand count");
+  const s = content("Check", "CHECK", "Check: does the pipeline match my hand count?");
   const rows = DATA.rows.slice().sort((a, b) => b.full - a.full);
-  const cw = 6.9;
+  const cw = 7.6;
   s.addChart(pres.charts.BAR, [
     { name: "Hand count", labels: rows.map((r) => r.loc), values: rows.map((r) => r.full) },
     { name: "Pipeline", labels: rows.map((r) => r.loc), values: rows.map((r) => r.pipe) },
@@ -607,21 +607,16 @@ const imgH = (w, px, py) => w * py / px;
     altText: "Column chart comparing the hand count and the pipeline count at each of the 19 camera deployments", objectName: "Count validation chart",
   });
   source(s, "Ground truth: every capture reviewed by hand, 1,963 events (data/manual_counts_new.csv). It checks the output and never tunes it.");
-  const ag = RO.agreement(DATA.rows);
-  const rx = M + cw + 0.35, rw = CW - cw - 0.35, gap = 0.16, sh = (CH - 0.4 - 3 * gap) / 4;
-  const items = [
-    ["92.9%", "Counts", `1,823${NB}of${NB}1,963 events; r${NB}=${NB}0.99 across cameras`, C.text1],
-    [ag.r.toFixed(2), "Facility shares", `correlation with the hand count; error about ${Math.round(ag.mae * 100)} points`, C.accent1],
-    [`${ag.typeHits}/19`, "Location types", "reproduced from the pipeline's own shares", C.accent1],
-    ["49/49", "Wrong-way calls", `confirmed by eye; pooled rate 18.3% vs 21.5%`, C.accent3],
-  ];
-  items.forEach((it, i) => {
-    const y = TOP + i * (sh + gap);
-    card(s, rx, y, rw, sh);
-    text(s, it[0], { x: rx + 0.2, y, w: 1.55, h: sh, fontSize: 28, bold: true, color: it[3], valign: "middle" });
-    text(s, [{ text: it[1], options: { bold: true, breakLine: true } }, { text: it[2], options: { color: C.text2, fontSize: 12 } }], { x: rx + 1.85, y: y + 0.05, w: rw - 2.0, h: sh - 0.1, fontSize: 14, valign: "middle", paraSpaceAfter: 2 });
+  const rx = M + cw + 0.35, rw = CW - cw - 0.35, gap = 0.2, th = 1.45;
+  [["92.9%", "of the 1,963 cycling events I counted by hand were found by the pipeline", C.text1], ["49/49", "wrong-way calls were correct, every one checked by eye", C.accent3]].forEach((it, i) => {
+    const y = TOP + i * (th + gap);
+    card(s, rx, y, rw, th);
+    text(s, it[0], { x: rx + 0.25, y: y + 0.12, w: rw - 0.5, h: 0.62, fontSize: 34, bold: true, color: it[2], valign: "middle" });
+    text(s, it[1], { x: rx + 0.25, y: y + 0.74, w: rw - 0.5, h: 0.6, fontSize: 13, color: C.text2, valign: "top" });
   });
-  s.addNotes("Now I can check every number against my hand count of 1,963 events. And the hand count only checks; it never tuned anything. The pipeline found 92.9 percent of the events, and the facility shares match closely. All 49 wrong-way calls were correct. But only about 15 percent of events get an automatic direction, so for direction, I rely on the hand count.");
+  const dy = TOP + 2 * (th + gap);
+  darkNote(s, rx, dy, rw, CH - 0.4 - 2 * (th + gap), "So:", "the pipeline counts well, but gives a direction for only some riders. The findings use the hand count.", 14);
+  s.addNotes("Now the check. Black bars are my hand count, green bars are the computer, one pair per camera. They track closely. The computer found 92.9 percent of the 1,963 cycling events I counted, and all 49 wrong-way calls were right. But it gives a direction for only some riders, so my findings use the hand count.");
 }
 {
   const s = content("Insight", "INSIGHT", "What the data show: a sidewalk story");
@@ -650,7 +645,7 @@ const imgH = (w, px, py) => w * py / px;
   statCard(s, rx, TOP, rw, sh, "0.87", "rank correlation, sidewalk share vs wrong-way rate", "16 cameras with 10+ events", C.accent2, 1.25);
   statCard(s, rx, TOP + sh + sg, rw, sh, "0.79", "the same in an independent dataset", "TBAG 2024 volunteer count, 16 intersections", C.accent3, 1.25);
   darkNote(s, rx, TOP + 2 * (sh + sg), rw, sh, "From my hand count of 1,943 events.", "Measured behaviour, not violations: rider age cannot be read from a still.", 12);
-  s.addNotes("So, what's the answer? In the bike lane, only 4.6 percent of riders went the wrong way. On the sidewalk? 49.6 percent. Basically a coin flip. And the more a location's riders use the sidewalk, the more wrong-way riding it has. An independent count in the same city shows the same thing. So wrong-way riding is mostly a sidewalk problem, not a bike lane problem.");
+  s.addNotes("So what did we learn? In the bike lane, 4.6 percent rode the wrong way. On the sidewalk, 49.6 percent, about half. On the right: the more sidewalk riding at a place, the more wrong-way riding, a correlation of 0.87, and an independent count in Tempe gives 0.79. At the bottom are the three types of places. So wrong-way riding is mainly a sidewalk problem.");
 }
 {
   sec("Close");
@@ -672,7 +667,7 @@ const imgH = (w, px, py) => w * py / px;
   });
   text(s, "Questions?", { x: M, y: TOP + ch + 0.35, w: 6, h: 0.7, fontSize: 30, bold: true, color: C.background1, valign: "middle" });
   text(s, "aohe@ufl.edu", { x: M + 6, y: TOP + ch + 0.35, w: CW - 6, h: 0.7, fontSize: 16, color: C.background2, align: "right", valign: "middle" });
-  s.addNotes("Three things I learned about data. One: structure is about what one row means, and that changes at every step. Two: fix your keys before you join, or you'll match zero rows. Three: check your data before you trust it. Thank you, and I'm happy to take questions.");
+  s.addNotes("Three lessons about data. One: structure means what one row is, and it changes from image to camera. Two: fix keys before joins, or you get zero matches. Three: check before you trust: my hand count checks the computer and never tunes it. Thank you! Any questions?");
 }
 {
   const s = content("Backup", "BACKUP", "Backup: timeline, when each camera was recording");
