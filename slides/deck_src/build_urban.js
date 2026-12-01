@@ -650,8 +650,7 @@ const imgH = (w, px, py) => w * py / px;
 {
   sec("Close");
   const s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "Close" });
-  text(s, "Thank you", { x: M, y: 2.6, w: CW, h: 1.4, fontSize: 60, bold: true, fontFace: "+mj-lt", color: C.background1, align: "center", valign: "middle" });
-  text(s, "Ao He  |  aohe@ufl.edu", { x: M, y: 4.1, w: CW, h: 0.5, fontSize: 18, color: C.background2, align: "center", valign: "middle" });
+  text(s, "Thank you", { x: M, y: 3.05, w: CW, h: 1.4, fontSize: 60, bold: true, fontFace: "+mj-lt", color: C.background1, align: "center", valign: "middle" });
   s.addNotes("That's all from me. Thank you!");
 }
 {
