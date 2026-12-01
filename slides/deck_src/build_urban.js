@@ -177,7 +177,43 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes("This project is about data. The raw material is still images from cheap trail cameras on Tempe streets. I will show what that raw data looks like, every step that turns it into a table you can analyse, how I checked that table against a full hand count, and what the data say about where cyclists ride and which way they go.");
 }
 {
-  const s = content("Intro", "THE QUESTION", "Two questions, and the data each needs");
+  const s = content("Intro", "BACKGROUND", "Background: built is not the same as used");
+  const tiles = [
+    ["$1.44B", "a year of federal money for bicycle and pedestrian projects, nearly double the level before 2021", C.accent1],
+    ["13.6%", "of California's fatal and serious-injury bicycle crashes in 2023 list \"wrong side of road\" as the primary factor", C.accent3],
+    ["64%", "of cyclists in a Changsha video study rode outside an available bike lane: 44% in the travel lane, 20% on the sidewalk", C.accent2],
+  ];
+  const gap = 0.3, tw = (CW - 2 * gap) / 3, th = 3.0;
+  tiles.forEach((t, i) => {
+    const x = M + i * (tw + gap);
+    card(s, x, TOP, tw, th);
+    text(s, t[0], { x: x + 0.3, y: TOP + 0.25, w: tw - 0.6, h: 1.0, fontSize: 54, bold: true, color: t[2], valign: "middle" });
+    text(s, t[1], { x: x + 0.3, y: TOP + 1.4, w: tw - 0.6, h: th - 1.55, fontSize: 15, color: C.text2 });
+  });
+  const y2 = TOP + th + 0.3;
+  darkNote(s, M, y2, CW, BOTTOM - y2, "Building a lane is not the same as using it.", "Agencies spend heavily on bicycle facilities, yet rarely measure where cyclists actually ride or which way they go.", 20);
+  s.addNotes("Cities spend a lot on bicycle facilities, and part of what that money should buy is safety. Riding on the wrong side of the road was the primary factor in 13.6 percent of serious bicycle crashes in California in 2023. And building a lane does not mean people use it. The standard urban dataset for cycling is a count. A count cannot see either problem. So I needed a different dataset.");
+}
+{
+  const s = content("Intro", "RESEARCH BACKGROUND", "Research background: what current data miss");
+  const cols = ["Many sites", "Which facility", "Which direction", "No continuous video"];
+  const rows = [["Counting studies", "24-hour counts at fixed stations", [1, 0, 0, 1]], ["Video observation", "One street or a few segments", [0, 1, 1, 0]], ["GPS traces", "Routes, but not the position in the street", [1, 0, 1, 1]], ["This project", "19 deployments of still cameras", [1, 1, 1, 1]]];
+  const lw = 4.4, cw = (CW - lw) / 4, hh = 0.6, gap = 0.14, rh = (CH - hh - 4 * gap) / 4;
+  cols.forEach((c, j) => text(s, c, { x: M + lw + j * cw, y: TOP, w: cw, h: hh, fontSize: 14, bold: true, align: "center", valign: "middle" }));
+  rows.forEach((r, i) => {
+    const y = TOP + hh + gap + i * (rh + gap), last = i === 3;
+    card(s, M, y, CW, rh, last ? C.text1 : C.background2);
+    text(s, [{ text: r[0], options: { bold: true, fontSize: 16, color: last ? C.background1 : C.text1, breakLine: true } }, { text: r[1], options: { fontSize: 12, color: last ? C.background2 : C.text2 } }], { x: M + 0.3, y, w: lw - 0.4, h: rh, valign: "middle" });
+    r[2].forEach((v, j) => {
+      const d = 0.36, cx = M + lw + j * cw + (cw - d) / 2, cy = y + (rh - d) / 2;
+      if (v) s.addShape(S.OVAL, { x: cx, y: cy, w: d, h: d, fill: { color: last ? C.accent5 : C.accent1 }, line: { type: "none" }, objectName: nm("Covered") });
+      else s.addShape(S.OVAL, { x: cx, y: cy, w: d, h: d, fill: { color: C.background1 }, line: { color: C.accent4, width: 1.5 }, objectName: nm("Not covered") });
+    });
+  });
+  s.addNotes("That is the general problem. The research background is about data. Researchers have measured cycling in three main ways. Counting studies cover many sites cheaply, but they only give volumes. Video observation shows which facility a rider uses and which way they go, but it needs continuous video and usually covers one street or a few segments. GPS traces cover many trips and show direction, but they cannot tell the bike lane from the sidewalk next to it. A filled circle means the method covers it. This project fills the whole row: many sites, facility and direction, from low-power still cameras instead of video.");
+}
+{
+  const s = content("Intro", "RESEARCH QUESTIONS", "Research questions, and the data each needs");
   const lw = 6.6;
   const qs = [
     ["1", "Do cyclists use the facilities that are there?", "Needs: the facility of every passing cyclist, at many locations."],
@@ -197,7 +233,7 @@ const imgH = (w, px, py) => w * py / px;
   bullets(s, ["Pixels", "A timestamp per image"], { x: rx + 0.35, y: TOP + 0.75, w: rw - 0.7, h: 0.85, fontSize: 15, color: C.background1 });
   text(s, "What I had to build from them", { x: rx + 0.35, y: TOP + 1.85, w: rw - 0.7, h: 0.4, fontSize: 17, bold: true, color: C.accent5, valign: "middle" });
   bullets(s, ["Which pixels are a cyclist", "Which stills show the same cyclist", "Which facility each cyclist used", "Which way each cyclist went", "One row per camera to compare places"], { x: rx + 0.35, y: TOP + 2.35, w: rw - 0.7, h: CH - 2.55, fontSize: 15, color: C.background1 });
-  s.addNotes("Riding on the wrong side of the road was the primary factor in 13.6 percent of serious bicycle crashes in California in 2023, and building a lane does not mean people use it. The usual urban dataset, a count, sees neither. I ask two questions. Do cyclists use the facilities that are there? And where more of them use the bike lane, is there less wrong-way riding? To answer them I need, for every passing cyclist, the facility and the travel direction, at many locations. The raw data give me neither. They give me pixels and a timestamp per image. Everything on the right I had to build, and that is what most of this talk is about.");
+  s.addNotes("So I ask two questions. Do cyclists use the facilities that are there? And where more of them use the bike lane, is there less wrong-way riding? To answer them I need, for every passing cyclist, the facility and the travel direction, at many locations. The raw data give me neither. They give me pixels and a timestamp per image. Everything on the right I had to build, and that is what most of this talk is about.");
 }
 {
   const s = content("Intro", "THE WHOLE PROJECT ON ONE SLIDE", "What goes in, what comes out");
@@ -711,24 +747,6 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes("Three takeaways. One: cheap trail-camera stills can become street-level cycling data, through six tables from pixels to places, and the counts reach 92.9 percent of a complete hand count. Two: raw data need a quality ledger. Missing second stills, parked bikes, offset clocks: each was found, fixed and logged. Three: the data say wrong-way riding is a sidewalk story, and an independent dataset agrees. Thank you.");
 }
 {
-  const s = content("Backup", "BACKUP", "Backup: counts are not enough");
-  const tiles = [
-    ["$1.44B", "a year of federal money for bicycle and pedestrian projects, nearly double the level before 2021", C.accent1],
-    ["13.6%", "of California's fatal and serious-injury bicycle crashes in 2023 list \"wrong side of road\" as the primary factor", C.accent3],
-    ["64%", "of cyclists in a Changsha video study rode outside an available bike lane: 44% in the travel lane, 20% on the sidewalk", C.accent2],
-  ];
-  const gap = 0.3, tw = (CW - 2 * gap) / 3, th = 3.0;
-  tiles.forEach((t, i) => {
-    const x = M + i * (tw + gap);
-    card(s, x, TOP, tw, th);
-    text(s, t[0], { x: x + 0.3, y: TOP + 0.25, w: tw - 0.6, h: 1.0, fontSize: 54, bold: true, color: t[2], valign: "middle" });
-    text(s, t[1], { x: x + 0.3, y: TOP + 1.4, w: tw - 0.6, h: th - 1.55, fontSize: 15, color: C.text2 });
-  });
-  const y2 = TOP + th + 0.3;
-  darkNote(s, M, y2, CW, BOTTOM - y2, "The usual urban dataset is a count.", "It says how many cyclists pass, not where on the street they ride or which way they go.", 20);
-  s.addNotes("Cities spend a lot on bicycle facilities, and part of what that money should buy is safety. Riding on the wrong side of the road was the primary factor in 13.6 percent of serious bicycle crashes in California in 2023. And building a lane does not mean people use it. The standard urban dataset for cycling is a count. A count cannot see either problem. So I needed a different dataset.");
-}
-{
   const s = content("Backup", "BACKUP", "Backup: five datasets, one raw");
   const hdr = ["Dataset", "Role", "One record is", "Size", "Coverage"];
   const rows = [
@@ -935,24 +953,6 @@ const imgH = (w, px, py) => w * py / px;
   statCard(s, rx, TOP + sh + gap, rw, sh, "69%", "of riders at Loc 08 stayed on the sidewalk beside a bike lane", `148${NB}of${NB}214 events`, C.accent2, 2.0);
   darkNote(s, rx, TOP + 2 * (sh + gap), rw, sh, "Necessary, not sufficient.", "An inventory would mark all of these streets as served.", 15);
   s.addNotes("This is what an infrastructure inventory cannot show. Eighteen of the 19 deployments have a bike lane in view, and six are still sidewalk dominant. At these five, between 69 and 81 percent of riders use the sidewalk anyway. At location 8, 69 percent of 214 riders stayed on the sidewalk right next to a bike lane. A facility is necessary for its use, but not sufficient.");
-}
-{
-  const s = content("Backup", "BACKUP", "Backup: what existing data cannot see");
-  const cols = ["Many sites", "Which facility", "Which direction", "No continuous video"];
-  const rows = [["Counting studies", "24-hour counts at fixed stations", [1, 0, 0, 1]], ["Video observation", "One street or a few segments", [0, 1, 1, 0]], ["GPS traces", "Routes, but not the position in the street", [1, 0, 1, 1]], ["This project", "19 deployments of still cameras", [1, 1, 1, 1]]];
-  const lw = 4.4, cw = (CW - lw) / 4, hh = 0.6, gap = 0.14, rh = (CH - hh - 4 * gap) / 4;
-  cols.forEach((c, j) => text(s, c, { x: M + lw + j * cw, y: TOP, w: cw, h: hh, fontSize: 14, bold: true, align: "center", valign: "middle" }));
-  rows.forEach((r, i) => {
-    const y = TOP + hh + gap + i * (rh + gap), last = i === 3;
-    card(s, M, y, CW, rh, last ? C.text1 : C.background2);
-    text(s, [{ text: r[0], options: { bold: true, fontSize: 16, color: last ? C.background1 : C.text1, breakLine: true } }, { text: r[1], options: { fontSize: 12, color: last ? C.background2 : C.text2 } }], { x: M + 0.3, y, w: lw - 0.4, h: rh, valign: "middle" });
-    r[2].forEach((v, j) => {
-      const d = 0.36, cx = M + lw + j * cw + (cw - d) / 2, cy = y + (rh - d) / 2;
-      if (v) s.addShape(S.OVAL, { x: cx, y: cy, w: d, h: d, fill: { color: last ? C.accent5 : C.accent1 }, line: { type: "none" }, objectName: nm("Covered") });
-      else s.addShape(S.OVAL, { x: cx, y: cy, w: d, h: d, fill: { color: C.background1 }, line: { color: C.accent4, width: 1.5 }, objectName: nm("Not covered") });
-    });
-  });
-  s.addNotes("Backup: how this dataset compares with the usual sources. Filled circle means covered, hollow means not.");
 }
 {
   const s = content("Backup", "BACKUP", "Backup: hand-count shares for all 19 deployments");
