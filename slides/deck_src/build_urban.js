@@ -177,6 +177,24 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes("This project is about data. The raw material is still images from cheap trail cameras on Tempe streets. I will show what that raw data looks like, every step that turns it into a table you can analyse, how I checked that table against a full hand count, and what the data say about where cyclists ride and which way they go.");
 }
 {
+  const s = content("Intro", "BACKGROUND AND SIGNIFICANCE", "Why this project: a lane built is not a lane used");
+  const tiles = [
+    ["$1.44B", "a year of federal money for bicycle and pedestrian projects, nearly double the level before 2021", C.accent1],
+    ["13.6%", "of California's fatal and serious-injury bicycle crashes in 2023 list \"wrong side of road\" as the primary factor", C.accent3],
+    ["64%", "of cyclists in a Changsha video study rode outside an available bike lane: 44% in the travel lane, 20% on the sidewalk", C.accent2],
+  ];
+  const gap = 0.3, tw = (CW - 2 * gap) / 3, th = 3.0;
+  tiles.forEach((t, i) => {
+    const x = M + i * (tw + gap);
+    card(s, x, TOP, tw, th);
+    text(s, t[0], { x: x + 0.3, y: TOP + 0.25, w: tw - 0.6, h: 1.0, fontSize: 54, bold: true, color: t[2], valign: "middle" });
+    text(s, t[1], { x: x + 0.3, y: TOP + 1.4, w: tw - 0.6, h: th - 1.55, fontSize: 15, color: C.text2 });
+  });
+  const y2 = TOP + th + 0.3;
+  darkNote(s, M, y2, CW, BOTTOM - y2, "Building a lane is not the same as using it.", "Agencies spend heavily on bicycle facilities, yet rarely measure where cyclists actually ride or which way they go.", 20);
+  s.addNotes("Why study this? Cities are spending more on bicycle facilities than ever: federal money for bicycle and pedestrian projects is about 1.44 billion dollars a year, nearly double the level before 2021. But building a lane is not the same as people using it. In California, riding on the wrong side of the road is the primary factor in 13.6 percent of serious bicycle crashes, and in one video study 64 percent of cyclists rode outside an available bike lane. So the significance is simple: if we can measure where and which way cyclists ride, at many places and cheaply, cities can see whether their lanes work.");
+}
+{
   const s = content("Intro", "RESEARCH BACKGROUND AND QUESTIONS", "Research questions, and the data they need");
   const lw = 4.3, gap = 0.35, qh = (CH - 0.25) / 2;
   const qs = [
@@ -214,24 +232,73 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes("Cities spend heavily on bike lanes but rarely measure where cyclists ride or which way they go, and wrong-way riding is a leading crash factor. My two questions: do cyclists use the facilities that are there, and does more bike lane use go with less wrong-way riding? Both need the facility and direction of every cyclist, at many locations. The table shows what existing data give: counts cover many sites but only volumes, video covers one street at a time, and GPS cannot tell the bike lane from the sidewalk. No source gives both, so this project builds that dataset from cheap still cameras.");
 }
 {
+  const s = content("Input", "THE RAW DATA", "The raw data: what the cameras wrote to disk");
+  const G = require("./img/raw_gallery.json");
+  const gw = 8.4, cols = 4, gg = 0.1, tw = (gw - (cols - 1) * gg) / cols, th = imgH(tw, 960, 544);
+  G.forEach((g, i) => {
+    const x = M + (i % cols) * (tw + gg), y = TOP + Math.floor(i / cols) * (th + gg);
+    s.addImage({ path: IMG(g.file), x, y, w: tw, h: th, altText: `Raw trail-camera frame from Loc ${g.loc}, ${g.dt}`, objectName: nm("Raw frame") });
+    pill(s, `Loc ${g.loc}  ${g.dt.slice(5, 10).replace(":", "/")}`, x + 0.06, y + 0.06, 1.35, C.text1, null, 0.26);
+  });
+  const ty = TOP + 2 * (th + gg) + 0.1;
+  text(s, "FIRST TABLE BUILT FROM THE RAW FILES: capture_index.csv", { x: M, y: ty, w: gw, h: 0.3, fontSize: 11, bold: true, color: C.text2, charSpacing: 1.5, valign: "middle" });
+  dataTable(s, ["img", "img_num", "ts (EXIF time)"], [["IM_21654.JPG", "21654", "2023-03-27 15:54:23"], ["IM_21655.JPG", "21655", "2023-03-27 15:54:26"], ["IM_24976.JPG", "24976", "2023-03-28 09:13:46"], ["IM_24977.JPG", "24977", "2023-03-28 09:13:49"]], { x: M, y: ty + 0.34, w: gw, colW: [2.8, 2.0, gw - 4.8], rowH: 0.27, fontSize: 11, align: ["left", "right", "left"] });
+  source(s, "Eight cameras, one reference frame each, as written by the camera. Table rows: Loc 04, times as stamped on the images.");
+  const rx = M + gw + 0.3, rw = CW - gw - 0.3;
+  card(s, rx, TOP, rw, CH - 0.35, C.text1);
+  text(s, "The raw archive", { x: rx + 0.25, y: TOP + 0.15, w: rw - 0.5, h: 0.4, fontSize: 16, bold: true, color: C.accent5, valign: "middle" });
+  const facts = [["29", "deployments at 25 locations; 19 analyzed"], [RO.fmt(RO.TOTALS.img), "JPEG images in the analyzed set"], ["1920 " + TIMES + " 1088", "pixels, about 0.5 MB, one EXIF time each"], ["2", "stills per motion trigger"], ["0", "labels, IDs or tracks: everything else is built"]];
+  facts.forEach((f, i) => {
+    const y = TOP + 0.65 + i * 0.72;
+    text(s, [{ text: f[0], options: { bold: true, fontSize: 20, color: C.background1, breakLine: true } }, { text: f[1], options: { fontSize: 12, color: C.background2 } }], { x: rx + 0.25, y, w: rw - 0.5, h: 0.68, valign: "top" });
+  });
+  s.addNotes("This is the raw data as the cameras wrote it: one frame from eight cameras. Each file is a JPEG, 1920 by 1088 pixels, with a time in its header. The 19 deployments I analyse hold 5,094 images. The raw data have no labels, no IDs and no tracks; everything else is built. The first table I build is an index: one row per image, with its file name and time.");
+}
+{
+  const s = content("Input", "THE RAW DATA", "Raw metadata: what one file carries");
+  const m = META.raw_loc17;
+  const iw = 7.4, ih = imgH(iw, 1920, 1088);
+  s.addImage({ path: IMG("raw_loc17.jpg"), x: M, y: TOP, w: iw, h: ih, altText: "Raw trail-camera image of a residential street with a bike lane, with the camera status bar along the bottom", objectName: "Raw capture" });
+  text(s, "The status bar is burned into the pixels: moon phase, battery, date and time, temperature, camera model.", { x: M, y: TOP + ih + 0.12, w: iw, h: 0.5, fontSize: 13, color: C.text2 });
+  const rx = M + iw + 0.35, rw = CW - iw - 0.35;
+  text(s, "EXIF METADATA OF THIS FILE", { x: rx, y: TOP, w: rw, h: 0.3, fontSize: 12, bold: true, color: C.text2, charSpacing: 1.5, valign: "middle" });
+  const exp = "1/" + Math.round(1 / m.exposure) + " s";
+  const rows = [["Make", m.make], ["Model", m.model], ["Firmware", m.fw.replace("DSPVER:", "")], ["Taken", m.dt], ["Size", `${m.w} ${TIMES} ${m.h} px`], ["Exposure", `${exp}, f/${m.fnum}, ISO ${m.iso}`], ["File size", Math.round(m.bytes / 1024) + " KB"]];
+  dataTable(s, ["Field", "Value"], rows, { x: rx, y: TOP + 0.38, w: rw, colW: [1.35, rw - 1.35], rowH: 0.36, fontSize: 13, align: ["left", "left"] });
+  const y2 = TOP + 0.38 + 0.36 * 8 + 0.25;
+  darkNote(s, rx, y2, rw, BOTTOM - y2, "What I use:", "the pixels and the time. Nothing else.", 15);
+  s.addNotes("Here is one raw file up close. Next to the pixels, each JPEG carries metadata in its EXIF header: the camera model, the time it was taken, the image size and the exposure. The camera also burns a status bar into the pixels: moon phase, battery, date, time and temperature. Of all of this, I use only two things: the pixels and the time. Everything else in the project is built from them.");
+}
+{
   const s = content("Intro", "PROJECT SETTING", "Where the data come from: 19 cameras in Tempe");
-  const mw = 6.7, mh = mw / (1264 / 661);
-  s.addImage({ path: IMG("map.jpg"), x: M, y: TOP, w: mw, h: mh, altText: "Map of Tempe, Arizona. Blue markers are the analyzed camera deployments, grey markers are excluded ones", objectName: "Camera location map" });
-  text(s, "Blue: analyzed. Grey: set aside. Cameras: ASU network. Map: OpenStreetMap.", { x: M, y: TOP + mh + 0.06, w: mw, h: 0.28, fontSize: 11, color: C.text2, valign: "middle" });
-  const fy = TOP + mh + 0.42, fh = BOTTOM - fy, gap = 0.4, fw = (mw - 2 * gap) / 3;
+  const mw = 7.2, mh = mw / (1264 / 661);
+  s.addImage({ path: IMG("map.jpg"), x: M, y: TOP, w: mw, h: mh, altText: "OpenStreetMap of Tempe, Arizona, with the camera locations marked. Blue markers are analyzed deployments, grey markers are set aside", objectName: "Camera location map" });
+  const pins = [["11", 0.329, 0.240, "raw_11.jpg", "21 Mar 2023"], ["10", 0.504, 0.504, "raw_10.jpg", "1 Apr 2023"], ["23", 0.645, 0.698, "raw_23.jpg", "26 Mar 2023"], ["17", 0.381, 0.966, "raw_17.jpg", "4 Apr 2023"]];
+  const bd = 0.3;
+  pins.forEach((p, i) => {
+    const px = M + p[1] * mw, py = TOP + p[2] * mh;
+    s.addShape(S.OVAL, { x: px - 0.1 - bd, y: py - bd / 2, w: bd, h: bd, fill: { color: C.accent5 }, line: { color: C.text1, width: 1 }, objectName: nm("Map badge") });
+    text(s, String(i + 1), { x: px - 0.1 - bd, y: py - bd / 2, w: bd, h: bd, fontSize: 12, bold: true, color: C.text1, align: "center", valign: "middle", margin: 0 });
+  });
+  text(s, "Map: OpenStreetMap, camera locations marked by me. Blue: analyzed. Grey: set aside. Numbers: the photos on the right.", { x: M, y: TOP + mh + 0.04, w: mw, h: 0.26, fontSize: 10, color: C.text2, valign: "middle" });
+  const fy = TOP + mh + 0.36, fh = BOTTOM - fy, gap = 0.4, fw = (mw - 2 * gap) / 3;
   [["29", "deployments at 25 locations"], ["10", "set aside"], ["19", "analyzed, at 17 locations"]].forEach((f, i) => {
     const x = M + i * (fw + gap), last = i === 2;
     card(s, x, fy, fw, fh, last ? C.accent1 : C.background2);
-    text(s, f[0], { x: x + 0.12, y: fy, w: 0.6, h: fh, fontSize: 24, bold: true, color: last ? C.background1 : C.text1, valign: "middle" });
-    text(s, f[1], { x: x + 0.78, y: fy + 0.04, w: fw - 0.88, h: fh - 0.08, fontSize: 12, color: last ? C.background1 : C.text2, valign: "middle" });
+    text(s, f[0], { x: x + 0.12, y: fy, w: 0.6, h: fh, fontSize: 22, bold: true, color: last ? C.background1 : C.text1, valign: "middle" });
+    text(s, f[1], { x: x + 0.74, y: fy + 0.02, w: fw - 0.82, h: fh - 0.04, fontSize: 12, color: last ? C.background1 : C.text2, valign: "middle" });
     if (i < 2) chevron(s, x + fw + (gap - 0.22) / 2, fy + fh / 2 - 0.18);
   });
-  const rx = M + mw + 0.35, rw = CW - mw - 0.35, g = 0.2, th = (CH - 2 * g) / 3;
-  [["Jan" + NDASH + "Apr 2023", "capture period, day and night"], ["Campus to suburbs", "campus streets, arterials, residential streets and recreational paths"], ["10 set aside", "6 face a street crossing, 3 could not be annotated reliably, 1 had no usable captures"]].forEach((t, i) => {
-    const y = TOP + i * (th + g);
-    card(s, rx, y, rw, th, i === 2 ? C.text1 : C.background2);
-    text(s, [{ text: t[0], options: { bold: true, fontSize: 18, color: i === 2 ? C.accent5 : C.accent1, breakLine: true } }, { text: t[1], options: { fontSize: 13, color: i === 2 ? C.background1 : C.text2 } }], { x: rx + 0.22, y: y + 0.06, w: rw - 0.44, h: th - 0.12, valign: "middle", paraSpaceAfter: 3 });
+  const rx = M + mw + 0.3, rw = CW - mw - 0.3, g = 0.15, pw = (rw - g) / 2, ph = pw * 544 / 960, cellH = ph + 0.32;
+  pins.forEach((p, i) => {
+    const x = rx + (i % 2) * (pw + g), y = TOP + Math.floor(i / 2) * (cellH + g);
+    s.addImage({ path: IMG(p[3]), x, y, w: pw, h: ph, altText: `Raw camera still at Loc ${p[0]}, ${p[4]}`, objectName: nm("Location photo") });
+    s.addShape(S.OVAL, { x: x + 0.06, y: y + 0.06, w: bd, h: bd, fill: { color: C.accent5 }, line: { color: C.text1, width: 1 }, objectName: nm("Photo badge") });
+    text(s, String(i + 1), { x: x + 0.06, y: y + 0.06, w: bd, h: bd, fontSize: 12, bold: true, color: C.text1, align: "center", valign: "middle", margin: 0 });
+    text(s, [{ text: "Loc " + p[0], options: { bold: true, color: C.text1 } }, { text: "   " + p[4], options: { color: C.text2 } }], { x, y: y + ph + 0.02, w: pw, h: 0.28, fontSize: 11, valign: "middle", margin: 0 });
   });
+  const dy = TOP + 2 * (cellH + g), dh = BOTTOM - dy;
+  darkNote(s, rx, dy, rw, dh, "Jan" + NDASH + "Apr 2023, day and night.", "10 deployments set aside: 6 face a street crossing, 3 could not be annotated reliably, 1 had no usable captures.", 12);
   s.addNotes("The data come from motion-triggered trail cameras that an Arizona State University project placed at 25 locations in Tempe, from January to April 2023. Some cameras were moved, which gives 29 deployments. I set ten aside: six face a street crossing, where direction is not defined, three could not be annotated, and one has no usable photos. That leaves 19 deployments at 17 locations, the blue markers.");
 }
 {
@@ -296,29 +363,6 @@ const imgH = (w, px, py) => w * py / px;
   const by = TOP + ph + 0.2;
   darkNote(s, M, by, CW, BOTTOM - by, "The same steps, for every rider:", `${RO.fmt(RO.TOTALS.ev)} rows like this one, from ${RO.fmt(RO.TOTALS.img)} photos at 19 cameras. Real images from Loc 04; the box and arrows are drawn by the pipeline.`, 14);
   s.addNotes("Here is the workflow on one real rider at location 4. One: the detector draws a box around the bicycle, which is only pixel coordinates. Two: my street map laid over the photo puts all five points under the box on the sidewalk. Three: a second photo three seconds later shows the same clothes, so it is one rider. Four: the rider moves in pink, traffic flows in orange, opposite ways, so this is wrong-way riding. Five: all of that becomes one row of data. The pipeline does this for every rider: 1,823 rows from 5,094 photos.");
-}
-{
-  const s = content("Input", "INPUT", "The raw data: what the cameras wrote to disk");
-  const G = require("./img/raw_gallery.json");
-  const gw = 8.4, cols = 4, gg = 0.1, tw = (gw - (cols - 1) * gg) / cols, th = imgH(tw, 960, 544);
-  G.forEach((g, i) => {
-    const x = M + (i % cols) * (tw + gg), y = TOP + Math.floor(i / cols) * (th + gg);
-    s.addImage({ path: IMG(g.file), x, y, w: tw, h: th, altText: `Raw trail-camera frame from Loc ${g.loc}, ${g.dt}`, objectName: nm("Raw frame") });
-    pill(s, `Loc ${g.loc}  ${g.dt.slice(5, 10).replace(":", "/")}`, x + 0.06, y + 0.06, 1.35, C.text1, null, 0.26);
-  });
-  const ty = TOP + 2 * (th + gg) + 0.1;
-  text(s, "FIRST TABLE BUILT FROM THE RAW FILES: capture_index.csv", { x: M, y: ty, w: gw, h: 0.3, fontSize: 11, bold: true, color: C.text2, charSpacing: 1.5, valign: "middle" });
-  dataTable(s, ["img", "img_num", "ts (EXIF time)"], [["IM_21654.JPG", "21654", "2023-03-27 15:54:23"], ["IM_21655.JPG", "21655", "2023-03-27 15:54:26"], ["IM_24976.JPG", "24976", "2023-03-28 09:13:46"], ["IM_24977.JPG", "24977", "2023-03-28 09:13:49"]], { x: M, y: ty + 0.34, w: gw, colW: [2.8, 2.0, gw - 4.8], rowH: 0.27, fontSize: 11, align: ["left", "right", "left"] });
-  source(s, "Eight cameras, one reference frame each, as written by the camera. Table rows: Loc 04, times as stamped on the images.");
-  const rx = M + gw + 0.3, rw = CW - gw - 0.3;
-  card(s, rx, TOP, rw, CH - 0.35, C.text1);
-  text(s, "The raw archive", { x: rx + 0.25, y: TOP + 0.15, w: rw - 0.5, h: 0.4, fontSize: 16, bold: true, color: C.accent5, valign: "middle" });
-  const facts = [["29", "deployments at 25 locations; 19 analyzed"], [RO.fmt(RO.TOTALS.img), "JPEG images in the analyzed set"], ["1920 " + TIMES + " 1088", "pixels, about 0.5 MB, one EXIF time each"], ["2", "stills per motion trigger"], ["0", "labels, IDs or tracks: everything else is built"]];
-  facts.forEach((f, i) => {
-    const y = TOP + 0.65 + i * 0.72;
-    text(s, [{ text: f[0], options: { bold: true, fontSize: 20, color: C.background1, breakLine: true } }, { text: f[1], options: { fontSize: 12, color: C.background2 } }], { x: rx + 0.25, y, w: rw - 0.5, h: 0.68, valign: "top" });
-  });
-  s.addNotes("This is the raw data as the cameras wrote it: one frame from eight cameras. Each file is a JPEG, 1920 by 1088 pixels, with a time in its header. The 19 deployments I analyse hold 5,094 images. The raw data have no labels, no IDs and no tracks; everything else is built. The first table I build is an index: one row per image, with its file name and time.");
 }
 {
   const s = content("Input", "INPUT", "Timeline: when each camera was recording");
@@ -687,21 +731,6 @@ const imgH = (w, px, py) => w * py / px;
   s.addNotes("Here is the whole project on one slide. On the left, what goes in: two JPEGs from one trigger, and one small JSON map per camera. On the right, what comes out: tables. One row per rider, like rider 173, three seconds and 857 pixels with the traffic. And one row per camera, like location 4: 889 images, 220 rider events, the facility split and the wrong-way rate. The next slide is the path in between.");
 }
 {
-  const s = content("Backup", "BACKUP", "Backup: anatomy of one raw capture");
-  const m = META.raw_loc17;
-  const iw = 7.4, ih = imgH(iw, 1920, 1088);
-  s.addImage({ path: IMG("raw_loc17.jpg"), x: M, y: TOP, w: iw, h: ih, altText: "Raw trail-camera image of a residential street with a bike lane, with the camera status bar along the bottom", objectName: "Raw capture" });
-  text(s, "The status bar is burned into the pixels: moon phase, battery, date and time, temperature, camera model.", { x: M, y: TOP + ih + 0.12, w: iw, h: 0.5, fontSize: 13, color: C.text2 });
-  const rx = M + iw + 0.35, rw = CW - iw - 0.35;
-  text(s, "EXIF METADATA OF THIS FILE", { x: rx, y: TOP, w: rw, h: 0.3, fontSize: 12, bold: true, color: C.text2, charSpacing: 1.5, valign: "middle" });
-  const exp = "1/" + Math.round(1 / m.exposure) + " s";
-  const rows = [["Make", m.make], ["Model", m.model], ["Firmware", m.fw.replace("DSPVER:", "")], ["Taken", m.dt], ["Size", `${m.w} ${TIMES} ${m.h} px`], ["Exposure", `${exp}, f/${m.fnum}, ISO ${m.iso}`], ["File size", Math.round(m.bytes / 1024) + " KB"]];
-  dataTable(s, ["Field", "Value"], rows, { x: rx, y: TOP + 0.38, w: rw, colW: [1.35, rw - 1.35], rowH: 0.36, fontSize: 13, align: ["left", "left"] });
-  const y2 = TOP + 0.38 + 0.36 * 8 + 0.25;
-  darkNote(s, rx, y2, rw, BOTTOM - y2, "What I use:", "the pixels and the time. Nothing else.", 15);
-  s.addNotes(`This is one raw record, exactly as the camera wrote it, with nothing drawn on it. It is a JPEG, 1920 by 1088 pixels, about ${Math.round(m.bytes / 1024)} kilobytes. The black strip at the bottom is part of the image: the camera burns in the moon phase, battery level, date and time, temperature and its model name. The file also carries EXIF metadata, shown on the right. The camera is a generic trail camera, model TC09. Of all this, I only use two things: the pixels, to find cyclists, and the EXIF time, to link stills together.`);
-}
-{
   const s = content("Backup", "BACKUP", "Backup: detect, pixels become records");
   const iw = 5.6, ih = imgH(iw, 1050, 569);
   s.addImage({ path: IMG("ww_a.jpg"), x: M, y: TOP, w: iw, h: ih, altText: "A still with an orange detection box around a bicycle on the sidewalk", objectName: "Detection example" });
@@ -839,24 +868,6 @@ const imgH = (w, px, py) => w * py / px;
   text(s, "Next", { x: rx + 0.25, y: y2 + 0.12, w: rw - 0.5, h: 0.4, fontSize: 16, bold: true, color: C.accent5, valign: "middle" });
   bullets(s, ["Read heading from a single still", "Correct each clock, then study time of day", "Repeat in other cities"], { x: rx + 0.25, y: y2 + 0.6, w: rw - 0.5, h: BOTTOM - y2 - 0.75, fontSize: 14, color: C.background1, paraSpaceAfter: 5 });
   s.addNotes(`The biggest limit is a gap in the raw data itself. Only 14.7 percent of events get an automated direction. The diagnostic file says why: ${RO.UNKNOWN.values[0]} percent of the unknown ones simply have no second still on disk, ${RO.UNKNOWN.values[1]} percent have the pair but the rider was missed in one still, ${RO.UNKNOWN.values[2]} percent were held back on purpose, and ${RO.UNKNOWN.values[3]} percent moved too little. I tried trusting the held-back pairs and it failed, because two riders in a queue swap places between stills. Other limits: one city and one season, offset clocks, a single hand counter, and only the near side of the street. Next: read heading from a single image, correct each clock, and repeat in other cities.`);
-}
-{
-  const s = content("Backup", "BACKUP", "Backup: background");
-  const tiles = [
-    ["$1.44B", "a year of federal money for bicycle and pedestrian projects, nearly double the level before 2021", C.accent1],
-    ["13.6%", "of California's fatal and serious-injury bicycle crashes in 2023 list \"wrong side of road\" as the primary factor", C.accent3],
-    ["64%", "of cyclists in a Changsha video study rode outside an available bike lane: 44% in the travel lane, 20% on the sidewalk", C.accent2],
-  ];
-  const gap = 0.3, tw = (CW - 2 * gap) / 3, th = 3.0;
-  tiles.forEach((t, i) => {
-    const x = M + i * (tw + gap);
-    card(s, x, TOP, tw, th);
-    text(s, t[0], { x: x + 0.3, y: TOP + 0.25, w: tw - 0.6, h: 1.0, fontSize: 54, bold: true, color: t[2], valign: "middle" });
-    text(s, t[1], { x: x + 0.3, y: TOP + 1.4, w: tw - 0.6, h: th - 1.55, fontSize: 15, color: C.text2 });
-  });
-  const y2 = TOP + th + 0.3;
-  darkNote(s, M, y2, CW, BOTTOM - y2, "Building a lane is not the same as using it.", "Agencies spend heavily on bicycle facilities, yet rarely measure where cyclists actually ride or which way they go.", 20);
-  s.addNotes("Cities spend a lot on bicycle facilities, and part of what that money should buy is safety. Riding on the wrong side of the road was the primary factor in 13.6 percent of serious bicycle crashes in California in 2023. And building a lane does not mean people use it. The standard urban dataset for cycling is a count. A count cannot see either problem. So I needed a different dataset.");
 }
 {
   const s = content("Backup", "BACKUP", "Backup: direction from the flow arrow");
