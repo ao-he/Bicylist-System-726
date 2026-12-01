@@ -650,24 +650,11 @@ const imgH = (w, px, py) => w * py / px;
 {
   sec("Close");
   const s = pres.addSlide({ masterName: "CONTENT_DARK", sectionTitle: "Close" });
-  s.addText("SUMMARY", { placeholder: "body" });
-  s.addText("Three takeaways", { placeholder: "title" });
-  const items = [
-    ["Image " + String.fromCharCode(8594) + " camera", "Structure is a change of unit.", "Six tables: image, box, rider event, camera. 5,094 rows become 1,823, then 19."],
-    ["0 " + String.fromCharCode(8594) + " 19 / 19", "Keys before joins.", "One camera, four spellings. Normalised and read as text, the join matches one to one."],
-    ["92.9%", "Check before you trust.", "The pipeline found 92.9% of the 1,963 hand-counted events. The hand count checks it and never tunes it."],
-  ];
-  const gap = 0.3, cw = (CW - 2 * gap) / 3, ch = 3.75;
-  items.forEach((it, i) => {
-    const x = M + i * (cw + gap);
-    s.addShape(S.ROUNDED_RECTANGLE, { x, y: TOP, w: cw, h: ch, rectRadius: 0.08, fill: { color: C.text2 }, line: { type: "none" }, objectName: nm("Takeaway card") });
-    text(s, it[0], { x: x + 0.3, y: TOP + 0.25, w: cw - 0.6, h: 0.8, fontSize: 30, bold: true, color: C.accent5, valign: "middle" });
-    text(s, it[1], { x: x + 0.3, y: TOP + 1.2, w: cw - 0.6, h: 0.75, fontSize: 18, bold: true, color: C.background1 });
-    text(s, it[2], { x: x + 0.3, y: TOP + 2.05, w: cw - 0.6, h: ch - 2.25, fontSize: 16, color: C.background2 });
-  });
-  text(s, "Questions?", { x: M, y: TOP + ch + 0.35, w: 6, h: 0.7, fontSize: 30, bold: true, color: C.background1, valign: "middle" });
-  text(s, "aohe@ufl.edu", { x: M + 6, y: TOP + ch + 0.35, w: CW - 6, h: 0.7, fontSize: 16, color: C.background2, align: "right", valign: "middle" });
-  s.addNotes("Three lessons about data. One: structure means what one row is, and it changes from image to camera. Two: fix keys before joins, or you get zero matches. Three: check before you trust: my hand count checks the computer and never tunes it. Thank you! Any questions?");
+  s.addText("THANK YOU", { placeholder: "body" });
+  s.addText("Questions?", { placeholder: "title" });
+  s.addImage({ path: IMG("closing.jpg"), x: M, y: TOP, w: CW, h: 3.6, altText: "Camera view with the sidewalk, bike lane and travel lane marked", objectName: "Closing image" });
+  text(s, "Ao He  |  aohe@ufl.edu", { x: M, y: TOP + 3.85, w: CW, h: 0.5, fontSize: 18, color: C.background2, valign: "middle" });
+  s.addNotes("That's all from me. Thank you, and I'm happy to take any questions.");
 }
 {
   const s = content("Backup", "BACKUP", "Backup: timeline, when each camera was recording");
