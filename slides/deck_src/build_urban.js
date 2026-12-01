@@ -414,35 +414,25 @@ const imgH = (w, px, py) => w * py / px;
 }
 {
   const s = content("Structure", "STRUCTURE", "The ROI join: how a box gets its facility");
-  const G = require("./img/roi_annot.json"), [IW, IH] = G.img, sh = G.y_shift;
-  const lw = 2.3, g = 0.17, iw = 7.2, ih = imgH(iw, IW, IH), ix = M + lw + g, iy = TOP;
+  const G = require("./img/roi_annot.json"), [IW, IH] = G.img;
+  const iw = 7.6, ih = imgH(iw, IW, IH), ix = M, iy = TOP;
   s.addImage({ path: IMG("roi_annot.jpg"), x: ix, y: iy, w: iw, h: ih, altText: "Loc 04 camera view with the sidewalk, bike lane and travel lane polygons, the traffic flow arrow, and a cyclist on the sidewalk with a detection box and five points along its bottom edge", objectName: "Annotated ROI view" });
-  const P = (px, py) => [ix + px * iw / IW, iy + (py - sh) * ih / IH];
-  const zw = 2.3, zh = imgH(zw, G.inset_size[0], G.inset_size[1]), zx = ix + 0.1, zy = iy + 0.1;
+  const zw = 2.6, zh = imgH(zw, G.inset_size[0], G.inset_size[1]), zx = ix + 0.1, zy = iy + 0.1;
   s.addImage({ path: IMG("roi_inset.jpg"), x: zx, y: zy, w: zw, h: zh, altText: "Close-up of the cyclist: the body overlaps the bike lane and road polygons while the wheels are on the sidewalk", objectName: "ROI zoom" });
   s.addShape(S.RECTANGLE, { x: zx, y: zy, w: zw, h: zh, fill: { type: "none" }, line: { color: H.lt1, width: 2 }, objectName: "Zoom frame" });
   pill(s, "ZOOM", zx + 0.08, zy + 0.08, 0.7, C.text1, null, 0.26);
-  const Z = (px, py) => [zx + px * zw / G.inset_size[0], zy + py * zh / G.inset_size[1]];
-  const mid = G.pts_inset[2];
-  const rx = ix + iw + g, rw = M + CW - rx, cgap = 0.16, ch = (ih - 2 * cgap) / 3;
-  const callouts = [
-    [M, 0, "Not the whole box", "In perspective the rider's body covers the bike lane and road behind them.", Z(460, 95), 0.45],
-    [M, 1, "Bottom edge votes", `The wheels touch the ground. Five points vote: here ${G.pts_inset.length} of 5 land on the sidewalk.`, Z(mid[0], mid[1]), 0.5],
-    [M, 2, "Three polygons per camera", "Sidewalk, bike lane, travel lane. Every view has its own angle, so every camera gets its own map.", P(95, 520), 0.5],
-    [rx, 0, "Near side only", "The far side is left unmapped: riders there hide behind traffic.", P(980, 312), 0.45],
-    [rx, 1, "Flow arrow", "With or against only means something relative to traffic. Set from moving cars, not a map.", P(G.flow_img[2] - 20, G.flow_img[3] - 8), 0.55],
-    [rx, 2, "One label per pixel", "Where shapes overlap: crosswalk, then bike lane, then sidewalk, then travel lane.", P(835, 517), 0.5],
-  ];
-  callouts.forEach((c) => {
-    const [x, i, head, body, tgt, frac] = c, y = iy + i * (ch + cgap), left = x === M;
-    card(s, x, y, lw, ch);
-    text(s, [{ text: head, options: { bold: true, fontSize: 13, breakLine: true } }, { text: body, options: { fontSize: 12, color: C.text2 } }], { x: x + 0.14, y: y + 0.06, w: lw - 0.28, h: ch - 0.12, valign: "middle", paraSpaceAfter: 2 });
-    const x1 = left ? x + lw : x, y1 = y + ch * frac, [x2, y2] = tgt;
-    s.addShape(S.LINE, { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.max(0.001, Math.abs(y2 - y1)), flipH: x2 < x1, flipV: y2 < y1, line: { color: H.dk1, width: 1.75, endArrowType: "triangle" }, objectName: nm("Callout arrow") });
+  const rx = ix + iw + 0.3, rw = M + CW - rx, sg = 0.15, sh = (ih - 2 * sg) / 3;
+  [["Use the bottom of the box", "The wheels touch the ground. The body overlaps the lanes behind it, so it would mislead."],
+   ["Look up 5 points in the ROI", "Each point takes the label of the shape it falls in."],
+   ["The majority wins", "Here 5 of 5 points are on the sidewalk."]].forEach((t, i) => {
+    const y = iy + i * (sh + sg);
+    card(s, rx, y, rw, sh);
+    badge(s, i + 1, rx + 0.15, y + 0.15, 0.38, C.accent1);
+    text(s, [{ text: t[0], options: { bold: true, fontSize: 15, breakLine: true } }, { text: t[1], options: { fontSize: 13, color: C.text2 } }], { x: rx + 0.65, y: y + 0.08, w: rw - 0.8, h: sh - 0.16, valign: "middle", paraSpaceAfter: 3 });
   });
-  const by = iy + ih + 0.15, J = JOIN.R86_second.box;
-  darkNote(s, M, by, CW, BOTTOM - by, "Why it matters:", `the join turns a box at (${J[0]}, ${J[1]})${NDASH}(${J[2]}, ${J[3]}) px into facility = sidewalk. Map errors become data errors, so every map was re-checked against street imagery; one camera missing its bike-lane polygons (the lane is not painted green) was corrected.`, 13);
-  s.addNotes("Now the ROI from the start of the talk is used. In data terms it is a spatial join: points from the boxes, polygons from the map. Five points on the bottom edge of each box vote, because that is where the wheels are. Here the rider's body covers the bike lane and the road, but all five points are on the sidewalk. Errors in this map go straight into the data, so I re-checked every map against street imagery and corrected one that was missing its bike lane.");
+  const by = iy + ih + 0.18, J = JOIN.R86_second.box;
+  darkNote(s, M, by, CW, BOTTOM - by, "Result:", `box (${J[0]}, ${J[1]})${NDASH}(${J[2]}, ${J[3]}) px  ${String.fromCharCode(8594)}  facility = sidewalk. A map adds a column to the table: a spatial join.`, 15);
+  s.addNotes("Now the ROI is used. The detector only gives a box in pixels. I take the bottom edge of the box, because that is where the wheels touch the ground; the body overlaps the lanes behind the rider and would mislead. Five points on that edge look up the ROI, and the majority wins. Here all five are on the sidewalk, so this row gets facility equals sidewalk. In data terms, a map adds a column to the table: a spatial join.");
 }
 {
   const s = content("Output", "OUTPUT", "Data model: six tables, their units and keys");
