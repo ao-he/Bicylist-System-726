@@ -1,6 +1,6 @@
 # Source for Final_Project_Presentation_AoHe.pptx
 
-`build_urban.js` builds the Urban Data final deck (18 main slides, about 15 minutes, plus 16 backup slides) from real files only:
+`build_urban.js` builds the Urban Data final deck (20 main slides, about 15 minutes, plus 16 backup slides) from real files only:
 
 - `real/all_locations_summary.csv`, `real/pair_diagnostic.csv`: v16 pipeline output (copies of `outputs_new/`)
 - `manual.csv`: copy of `data/manual_counts_new.csv` (hand count)

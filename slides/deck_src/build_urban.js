@@ -91,7 +91,7 @@ function content(section, eyebrow, title) {
     const runs = [];
     STAGES.forEach((st, i) => {
       const on = st === eyebrow;
-      runs.push({ text: st, options: { color: on ? C.accent1 : C.accent4, bold: true } });
+      runs.push({ text: `${i + 1} ${st}`, options: { color: on ? C.accent1 : C.accent4, bold: true } });
       if (i < STAGES.length - 1) runs.push({ text: "   \u203A   ", options: { color: C.accent4, bold: false } });
     });
     s.addText(runs, { placeholder: "body" });
@@ -201,7 +201,7 @@ const imgH = (w, px, py) => w * py / px;
 }
 {
   const s = content("Intro", "THE WHOLE PROJECT ON ONE SLIDE", "What goes in, what comes out");
-  const ph = 3.85, lw = 5.3, gap = 0.5;
+  const ph = 4.35, lw = 5.3, gap = 0.5;
   card(s, M, TOP, lw, ph);
   pill(s, "INPUT", M + 0.25, TOP + 0.2, 1.2, C.text1, null, 0.36);
   text(s, "raw, as the camera wrote it", { x: M + 1.6, y: TOP + 0.2, w: lw - 1.85, h: 0.36, fontSize: 13, color: C.text2, valign: "middle" });
@@ -229,16 +229,58 @@ const imgH = (w, px, py) => w * py / px;
   tabs.forEach((t, i) => {
     const x = ox + 0.25 + i * (tw + 0.2);
     text(s, t[0], { x, y: ty - 0.04, w: tw, h: 0.46, fontSize: 12, bold: true, valign: "middle" });
-    dataTable(s, ["Field", "Value"], t[1], { x, y: ty + 0.46, w: tw, colW: [1.45, tw - 1.45], rowH: 0.32, fontSize: 11, align: ["left", "left"] });
+    dataTable(s, ["Field", "Value"], t[1], { x, y: ty + 0.46, w: tw, colW: [1.45, tw - 1.45], rowH: 0.38, fontSize: 12, align: ["left", "left"] });
   });
-  const jy2 = TOP + ph + 0.22, jw = (CW - 6 * 0.3) / 7;
-  ["INPUT", "DETECT", "CLEAN", "STRUCTURE", "OUTPUT", "CHECK", "INSIGHT"].forEach((st, i) => {
-    const x = M + i * (jw + 0.3);
-    pill(s, `${i + 1}  ${st}`, x, jy2, jw, i === 0 ? C.text1 : i === 4 ? C.accent1 : C.background2, i === 0 || i === 4 ? C.background1 : C.text1, 0.42);
-    if (i < 6) chevron(s, x + jw + 0.04, jy2 + 0.03);
+  source(s, "Rider 173 and camera loc_04 are real rows from the pipeline output. The next slide shows the steps in between.", TOP + ph + 0.15);
+  s.addNotes("Here is the whole project on one slide. On the left is what goes in: two JPEG files from one trigger of a trail camera, and one small JSON file per camera with three polygons and an arrow. On the right is what comes out: tables. One row per rider, like rider 173 here, who took three seconds to move 857 pixels with the traffic. And one row per camera, like location 4: 889 images, 220 rider events, how many were on the sidewalk, in the bike lane or in the road, and the wrong-way rate. The next slide is the path in between.");
+}
+{
+  const s = content("Intro", "ROADMAP", "Workflow: seven steps, in the order of this talk");
+  const steps = [
+    ["INPUT", "What the cameras collected: raw stills and their EXIF time.", "capture_index.csv"],
+    ["DETECT", "Find bicycles in every image with an off-the-shelf detector.", "detections_raw.csv"],
+    ["CLEAN", "Check the clocks; remove parked bikes, duplicates and false positives; log every removal.", "detections_riders.csv"],
+    ["STRUCTURE", "Link boxes into riders by time and colour; join the ROI street map for facility; measure direction.", "riders.csv"],
+    ["OUTPUT", "Aggregate the rider events to one row per camera.", "all_locations_summary.csv"],
+    ["CHECK", "Compare every derived number with a full hand count.", "agreement statistics"],
+    ["INSIGHT", "Location types, and wrong-way riding by facility.", "findings"],
+  ];
+  const gap = 0.08, y0 = TOP + 0.34, rh = (BOTTOM - y0 - 6 * gap) / 7;
+  text(s, "STEP", { x: M + 0.1, y: TOP, w: 2.4, h: 0.28, fontSize: 11, bold: true, color: C.text2, charSpacing: 1.5, valign: "middle" });
+  text(s, "WHAT HAPPENS", { x: M + 2.75, y: TOP, w: 6, h: 0.28, fontSize: 11, bold: true, color: C.text2, charSpacing: 1.5, valign: "middle" });
+  text(s, "TABLE OUT", { x: M + CW - 3.2, y: TOP, w: 3.0, h: 0.28, fontSize: 11, bold: true, color: C.text2, charSpacing: 1.5, valign: "middle" });
+  steps.forEach((st, i) => {
+    const y = y0 + i * (rh + gap), out = false;
+    card(s, M, y, CW, rh, out ? C.text1 : C.background2);
+    badge(s, i + 1, M + 0.15, y + (rh - 0.42) / 2, 0.42, out ? C.accent1 : C.text1);
+    text(s, st[0], { x: M + 0.75, y, w: 1.9, h: rh, fontSize: 15, bold: true, color: out ? C.background1 : C.text1, valign: "middle", charSpacing: 1 });
+    text(s, st[1], { x: M + 2.75, y, w: CW - 6.1, h: rh, fontSize: 13, color: out ? C.background2 : C.text2, valign: "middle" });
+    text(s, st[2], { x: M + CW - 3.2, y, w: 3.0, h: rh, fontSize: 12, bold: true, color: out ? C.accent5 : C.accent6, valign: "middle", fontFace: /\.csv$/.test(st[2]) ? "Courier New" : undefined });
   });
-  source(s, "The rest of the talk follows this path. Rider 173 and camera loc_04 are real rows from the pipeline output.", jy2 + 0.5);
-  s.addNotes("Here is the whole project on one slide. On the left is what goes in: two JPEG files from one trigger of a trail camera, and one small JSON file per camera with three polygons and an arrow. On the right is what comes out: tables. One row per rider, like rider 173 here, who took three seconds to move 857 pixels with the traffic. And one row per camera, like location 4: 889 images, 220 rider events, how many were on the sidewalk, in the bike lane or in the road, and the wrong-way rate. The rest of the talk follows the path along the bottom: input, detect, clean, structure, output, check, and what the data say.");
+  s.addNotes("This is the workflow, and it is also the order of the rest of the talk. Each step takes a table in and gives a table out. Input is what the cameras collected: raw stills and their time. Detect finds bicycles in every image. Clean removes what is not a passing cyclist and logs every removal. Structure links boxes into riders, joins the street map, and measures direction. Output aggregates to one row per camera. Check compares everything with my hand count. And insight is what the data say. The step you are in is always highlighted at the top of the slide.");
+}
+{
+  const s = content("Input", "INPUT", "The raw data: what the cameras wrote to disk");
+  const G = require("./img/raw_gallery.json");
+  const gw = 8.4, cols = 4, gg = 0.1, tw = (gw - (cols - 1) * gg) / cols, th = imgH(tw, 960, 544);
+  G.forEach((g, i) => {
+    const x = M + (i % cols) * (tw + gg), y = TOP + Math.floor(i / cols) * (th + gg);
+    s.addImage({ path: IMG(g.file), x, y, w: tw, h: th, altText: `Raw trail-camera frame from Loc ${g.loc}, ${g.dt}`, objectName: nm("Raw frame") });
+    pill(s, `Loc ${g.loc}  ${g.dt.slice(5, 10).replace(":", "/")}`, x + 0.06, y + 0.06, 1.35, C.text1, null, 0.26);
+  });
+  const ty = TOP + 2 * (th + gg) + 0.1;
+  text(s, "FIRST TABLE BUILT FROM THE RAW FILES: capture_index.csv", { x: M, y: ty, w: gw, h: 0.3, fontSize: 11, bold: true, color: C.text2, charSpacing: 1.5, valign: "middle" });
+  dataTable(s, ["img", "img_num", "ts (EXIF time)"], [["IM_21654.JPG", "21654", "2023-03-27 15:54:23"], ["IM_21655.JPG", "21655", "2023-03-27 15:54:26"], ["IM_24976.JPG", "24976", "2023-03-28 09:13:46"], ["IM_24977.JPG", "24977", "2023-03-28 09:13:49"]], { x: M, y: ty + 0.34, w: gw, colW: [2.8, 2.0, gw - 4.8], rowH: 0.27, fontSize: 11, align: ["left", "right", "left"] });
+  source(s, "Eight cameras, one reference frame each, as written by the camera. Table rows: Loc 04, times as stamped on the images.");
+  const rx = M + gw + 0.3, rw = CW - gw - 0.3;
+  card(s, rx, TOP, rw, CH - 0.35, C.text1);
+  text(s, "The raw archive", { x: rx + 0.25, y: TOP + 0.15, w: rw - 0.5, h: 0.4, fontSize: 16, bold: true, color: C.accent5, valign: "middle" });
+  const facts = [["29", "deployments at 25 locations; 19 analyzed"], [RO.fmt(RO.TOTALS.img), "JPEG images in the analyzed set"], ["1920 " + TIMES + " 1088", "pixels, about 0.5 MB, one EXIF time each"], ["2", "stills per motion trigger"], ["0", "labels, IDs or tracks: everything else is built"]];
+  facts.forEach((f, i) => {
+    const y = TOP + 0.65 + i * 0.72;
+    text(s, [{ text: f[0], options: { bold: true, fontSize: 20, color: C.background1, breakLine: true } }, { text: f[1], options: { fontSize: 12, color: C.background2 } }], { x: rx + 0.25, y, w: rw - 0.5, h: 0.68, valign: "top" });
+  });
+  s.addNotes(`This is the raw data, exactly as the cameras wrote it: one reference frame from eight of the cameras. Every file is a JPEG, 1920 by 1088 pixels, about half a megabyte, with a timestamp in its EXIF header. There are 29 deployments at 25 locations, and the 19 I analyse hold ${RO.fmt(RO.TOTALS.img)} images. What the raw data do not have is just as important: no labels, no IDs, no tracks. Everything else is built. The first thing I build is an index: one row per image, with its file name, its number and its EXIF time. These four rows are real images from location 4.`);
 }
 {
   const s = content("Input", "INPUT", "Anatomy of one raw capture");
@@ -308,34 +350,6 @@ const imgH = (w, px, py) => w * py / px;
     source(s, "Each row will be one camera deployment, shaded by images per day. Study window from the paper: January to April 2023.", by);
   }
   s.addNotes("This is the time dimension of the raw data. Each row is one camera deployment, and the shading shows how many images it took each day, darker meaning more. It tells you when each place was observed and for how long, which matters when you compare places: a camera that ran for a week and one that ran for a month are not directly comparable in raw counts, which is why I compare shares and rates, not totals.");
-}
-{
-  const s = content("Input", "INPUT", "Inside one trigger: time links the stills");
-  const iw = 3.4, ih = imgH(iw, 1050, 569), iy = TOP;
-  const xa = M, xb = M + 3.8;
-  s.addImage({ path: IMG("still_a.jpg"), x: xa, y: iy, w: iw, h: ih, altText: "First still: a cyclist far down the street", objectName: "Still A" });
-  s.addImage({ path: IMG("still_b.jpg"), x: xb, y: iy, w: iw, h: ih, altText: "Second still three seconds later: the same cyclist close to the camera", objectName: "Still B" });
-  text(s, [{ text: "09:13:46  ", options: { bold: true } }, { text: "IM_24976.JPG", options: { color: C.text2, fontFace: "Courier New" } }], { x: xa, y: iy + ih + 0.06, w: iw, h: 0.3, fontSize: 13, valign: "middle" });
-  text(s, [{ text: "09:13:49  ", options: { bold: true } }, { text: "IM_24977.JPG", options: { color: C.text2, fontFace: "Courier New" } }], { x: xb, y: iy + ih + 0.06, w: iw, h: 0.3, fontSize: 13, valign: "middle" });
-  const rx = M + 7.55, rw = CW - 7.55;
-  card(s, rx, iy, rw, ih + 0.36, C.text1);
-  text(s, [{ text: "+3 seconds", options: { bold: true, fontSize: 28, color: C.accent5, breakLine: true } }, { text: "One motion trigger gives two stills. Nothing else connects them: no video, no tracking. The EXIF time is the link.", options: { fontSize: 14, color: C.background1 } }], { x: rx + 0.25, y: iy + 0.1, w: rw - 0.5, h: ih + 0.16, valign: "middle", paraSpaceAfter: 6 });
-  const by = iy + ih + 0.62, bh = 0.42;
-  const bands = [[7.2, C.accent1, LE + " 4 s apart", "Same double shot: the movement between the stills gives the direction."], [3.0, C.accent2, LE + " 30 s, " + LE + " 3 frames", "Possibly the same rider: linked only if the colours match."], [CW - 10.2, C.accent4, "> 30 s", "A new event."]];
-  let bx = M;
-  bands.forEach((b) => {
-    s.addShape(S.RECTANGLE, { x: bx, y: by, w: b[0] - 0.04, h: bh, fill: { color: b[1] }, line: { type: "none" }, objectName: nm("Time band") });
-    text(s, b[2], { x: bx + 0.15, y: by, w: b[0] - 0.3, h: bh, fontSize: 14, bold: true, color: C.background1, valign: "middle" });
-    text(s, b[3], { x: bx, y: by + bh + 0.08, w: b[0] - 0.2, h: 0.5, fontSize: 13, color: C.text2 });
-    bx += b[0];
-  });
-  const cy = by + bh + 0.68, chh = BOTTOM - cy, gap = 0.3, cw = (CW - 2 * gap) / 3;
-  [["File numbers are not time", "Neighbouring numbers can be minutes apart. Only the EXIF time can tell."], [`${RO.UNKNOWN.values[0]}% of unknown directions`, "have no second still within 4 s on disk. The gap is in the raw data."], ["Only differences are used", "Seconds within one camera, which a wrong clock does not change."]].forEach((c, i) => {
-    const x = M + i * (cw + gap);
-    card(s, x, cy, cw, chh);
-    text(s, [{ text: c[0], options: { bold: true, fontSize: 14, breakLine: true } }, { text: c[1], options: { fontSize: 12, color: C.text2 } }], { x: x + 0.2, y: cy + 0.05, w: cw - 0.4, h: chh - 0.1, valign: "middle", paraSpaceAfter: 2 });
-  });
-  s.addNotes(`Now zoom into a single trigger. Something moves and the camera takes two stills, here at 9:13:46 and 9:13:49. Nothing else connects these two files: there is no video and no tracking. The EXIF time is the only link. That time gap is the rule I build on. Within four seconds the two stills are the same double shot, and the movement between them gives the direction. Up to 30 seconds and three frames apart, two detections may be the same rider, and I link them only if their colours match. Beyond that it is a new event. Three consequences: file numbers are not time; for ${RO.UNKNOWN.values[0]} percent of events with unknown direction, the second still is simply missing from the raw data; and I only use time differences within one camera.`);
 }
 {
   const s = content("Detect", "DETECT", "Detect: pixels become records");
@@ -409,6 +423,34 @@ const imgH = (w, px, py) => w * py / px;
   card(s, M, y2, CW, BOTTOM - y2, C.text1);
   text(s, [{ text: "Result  ", options: { bold: true, color: C.accent5 } }, { text: "detections_riders.csv: clean bicycle boxes. ", options: { color: C.background1, bold: true } }, { text: "Every removed or added box is a row in an audit file, so any cleaning decision can be re-checked.", options: { color: C.background2 } }], { x: M + 0.3, y: y2, w: CW - 0.6, h: BOTTOM - y2, fontSize: 15, valign: "middle" });
   s.addNotes("This is the cleaning process, from raw records to clean ones, in the order it runs. First, images taken outside the study window are removed from the archive, 29 at location 8. Then duplicate boxes on the same bicycle. Then parked bicycles: a motion camera photographs a parked bike again every time someone walks past, so a box that stays at the same spot for five minutes or more, in most photos of that window, is treated as parked. Then fixed false positives, like tree leaves at night at location 10, 56 boxes removed with a zone I confirmed by eye. And one step adds data back: when a rider is found in one still of a pair but missed in the other, the detector looks again at a lower threshold, and keeps the box only if position and colour match. Each step has a reason, a rule, and an audit file.");
+}
+{
+  const s = content("Structure", "STRUCTURE", "Link: time turns two stills into one rider");
+  const iw = 3.4, ih = imgH(iw, 1050, 569), iy = TOP;
+  const xa = M, xb = M + 3.8;
+  s.addImage({ path: IMG("still_a.jpg"), x: xa, y: iy, w: iw, h: ih, altText: "First still: a cyclist far down the street", objectName: "Still A" });
+  s.addImage({ path: IMG("still_b.jpg"), x: xb, y: iy, w: iw, h: ih, altText: "Second still three seconds later: the same cyclist close to the camera", objectName: "Still B" });
+  text(s, [{ text: "09:13:46  ", options: { bold: true } }, { text: "IM_24976.JPG", options: { color: C.text2, fontFace: "Courier New" } }], { x: xa, y: iy + ih + 0.06, w: iw, h: 0.3, fontSize: 13, valign: "middle" });
+  text(s, [{ text: "09:13:49  ", options: { bold: true } }, { text: "IM_24977.JPG", options: { color: C.text2, fontFace: "Courier New" } }], { x: xb, y: iy + ih + 0.06, w: iw, h: 0.3, fontSize: 13, valign: "middle" });
+  const rx = M + 7.55, rw = CW - 7.55;
+  card(s, rx, iy, rw, ih + 0.36, C.text1);
+  text(s, [{ text: "+3 seconds", options: { bold: true, fontSize: 28, color: C.accent5, breakLine: true } }, { text: "One motion trigger gives two stills. Nothing else connects them: no video, no tracking. The EXIF time is the link.", options: { fontSize: 14, color: C.background1 } }], { x: rx + 0.25, y: iy + 0.1, w: rw - 0.5, h: ih + 0.16, valign: "middle", paraSpaceAfter: 6 });
+  const by = iy + ih + 0.62, bh = 0.42;
+  const bands = [[7.2, C.accent1, LE + " 4 s apart", "Same double shot: the movement between the stills gives the direction."], [3.0, C.accent2, LE + " 30 s, " + LE + " 3 frames", "Possibly the same rider: linked only if the colours match."], [CW - 10.2, C.accent4, "> 30 s", "A new event."]];
+  let bx = M;
+  bands.forEach((b) => {
+    s.addShape(S.RECTANGLE, { x: bx, y: by, w: b[0] - 0.04, h: bh, fill: { color: b[1] }, line: { type: "none" }, objectName: nm("Time band") });
+    text(s, b[2], { x: bx + 0.15, y: by, w: b[0] - 0.3, h: bh, fontSize: 14, bold: true, color: C.background1, valign: "middle" });
+    text(s, b[3], { x: bx, y: by + bh + 0.08, w: b[0] - 0.2, h: 0.5, fontSize: 13, color: C.text2 });
+    bx += b[0];
+  });
+  const cy = by + bh + 0.68, chh = BOTTOM - cy, gap = 0.3, cw = (CW - 2 * gap) / 3;
+  [["File numbers are not time", "Neighbouring numbers can be minutes apart. Only the EXIF time can tell."], [`${RO.UNKNOWN.values[0]}% of unknown directions`, "have no second still within 4 s on disk. The gap is in the raw data."], ["Only differences are used", "Seconds within one camera, which a wrong clock does not change."]].forEach((c, i) => {
+    const x = M + i * (cw + gap);
+    card(s, x, cy, cw, chh);
+    text(s, [{ text: c[0], options: { bold: true, fontSize: 14, breakLine: true } }, { text: c[1], options: { fontSize: 12, color: C.text2 } }], { x: x + 0.2, y: cy + 0.05, w: cw - 0.4, h: chh - 0.1, valign: "middle", paraSpaceAfter: 2 });
+  });
+  s.addNotes(`Structure starts with linking. Zoom into a single trigger. Something moves and the camera takes two stills, here at 9:13:46 and 9:13:49. Nothing else connects these two files: there is no video and no tracking. The EXIF time is the only link. That time gap is the rule I build on. Within four seconds the two stills are the same double shot, and the movement between them gives the direction. Up to 30 seconds and three frames apart, two detections may be the same rider, and I link them only if their colours match. Beyond that it is a new event. Three consequences: file numbers are not time; for ${RO.UNKNOWN.values[0]} percent of events with unknown direction, the second still is simply missing from the raw data; and I only use time differences within one camera.`);
 }
 {
   const s = content("Structure", "STRUCTURE", "The ROI: a street map that turns pixels into places");
