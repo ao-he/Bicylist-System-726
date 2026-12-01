@@ -638,7 +638,7 @@ const imgH = (w, px, py) => w * py / px;
   const items = [
     ["Image " + String.fromCharCode(8594) + " camera", "Structure is a change of unit.", "Six tables: image, box, rider event, camera. 5,094 rows become 1,823, then 19."],
     ["0 " + String.fromCharCode(8594) + " 19 / 19", "Keys before joins.", "One camera, four spellings. Normalised and read as text, the join matches one to one."],
-    ["4.6% vs 49.6%", "Wrong-way riding is a sidewalk story.", "Rare in bike lanes, a coin flip on sidewalks, and an independent dataset agrees."],
+    ["92.9%", "Check before you trust.", "The pipeline found 92.9% of the 1,963 hand-counted events. The hand count checks it and never tunes it."],
   ];
   const gap = 0.3, cw = (CW - 2 * gap) / 3, ch = 3.75;
   items.forEach((it, i) => {
@@ -650,7 +650,7 @@ const imgH = (w, px, py) => w * py / px;
   });
   text(s, "Questions?", { x: M, y: TOP + ch + 0.35, w: 6, h: 0.7, fontSize: 30, bold: true, color: C.background1, valign: "middle" });
   text(s, "aohe@ufl.edu", { x: M + 6, y: TOP + ch + 0.35, w: CW - 6, h: 0.7, fontSize: 16, color: C.background2, align: "right", valign: "middle" });
-  s.addNotes("Three takeaways. One: the data structure of this project is a change of unit, from image to box to rider event to camera, with a defined key at every step. Two: check keys before joins. The same camera was written four ways, and only after normalising did the join match 19 of 19. Three: the data say wrong-way riding is a sidewalk story, and an independent dataset agrees. Thank you.");
+  s.addNotes("Three takeaways, all about data. One: the data structure of this project is a change of unit, from image to box to rider event to camera, with a defined key at every step. Two: check keys before joins. The same camera was written four ways, and only after normalising did the join match 19 of 19. Three: check derived data before you trust it. The pipeline found 92.9 percent of the events in my full hand count, and the hand count only checks it, it never tunes it. Thank you.");
 }
 {
   const s = content("Backup", "BACKUP", "Backup: timeline, when each camera was recording");
