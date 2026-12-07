@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Cyclists Ride: Final Report</title>
+<style>
+  @page { size: letter; margin: 1in; }
+  :root { --ink: #1f2a30; --muted: #4a565c; --rule: #c9d0cd; --band: #eef1f0; --accent: #1e8a57; }
+  html { background: #e9ecea; }
+  body { margin: 0; color: var(--ink); background: #e9ecea;
+         font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.15; }
+  .page { box-sizing: border-box; max-width: 8.5in; margin: 24px auto; padding: 1in; background: #fff;
+          box-shadow: 0 1px 6px rgba(0,0,0,.12); }
+  h1 { font-size: 16pt; margin: 0 0 4pt; line-height: 1.2; }
+  .byline { margin: 0 0 14pt; color: var(--muted); }
+  h2 { font-size: 13pt; margin: 14pt 0 4pt; break-after: avoid; }
+  h3 { font-size: 12pt; margin: 10pt 0 3pt; font-style: italic; break-after: avoid; }
+  p { margin: 0 0 7pt; text-align: justify; hyphens: auto; }
+  ul, ol { margin: 0 0 7pt 0; padding-left: 20pt; }
+  li { margin: 0 0 3pt; }
+  code { font-family: "Courier New", Courier, monospace; font-size: 10.5pt; }
+  figure { margin: 8pt 0 10pt; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid var(--rule); }
+  figure.narrow img { max-width: 82%; }
+  figcaption { font-size: 10.5pt; color: var(--muted); text-align: left; margin-top: 4pt; line-height: 1.2; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 10.5pt; break-inside: avoid; }
+  th, td { border-bottom: 1px solid var(--rule); padding: 3pt 5pt; text-align: left; vertical-align: top; }
+  th { border-bottom: 1.5px solid var(--ink); }
+  td.n, th.n { text-align: right; }
+  caption { caption-side: top; text-align: left; font-size: 10.5pt; color: var(--muted); padding-bottom: 3pt; }
+  .refs p { padding-left: 24pt; text-indent: -24pt; text-align: left; }
+  .todo { background: #fff4cc; border: 1px solid #e0b400; padding: 8pt 10pt; margin: 0 0 14pt; font-family: Arial, sans-serif; font-size: 10.5pt; }
+  .todo b { color: #8a5a00; }
+  @media print {
+    html, body { background: #fff; }
+    .page { margin: 0; padding: 0; max-width: none; box-shadow: none; }
+    .todo { display: none; }
+  }
+  @media (max-width: 700px) {
+    .page { margin: 0; padding: 16px; }
+    table { font-size: 9.5pt; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="todo">
+<b>Before you submit (this box does not print):</b>
+(1) Add a few consecutive raw JPGs from one camera to <code>data/raw_sequence_new/</code> so the "small example input" in Section 9 exists.
+(2) Merge the branch into <code>main</code> so the graded repository matches this report.
+(3) Print to PDF from Chrome (Ctrl/Cmd+P, "Save as PDF", margins "Default"): the page is set to Letter with 1-inch margins, 12 pt type and single spacing.
+</div>
+
+<h1>Where Cyclists Ride, and Which Way: Turning Trail-Camera Photos into Street-Level Cycling Data</h1>
+<p class="byline">Ao He &nbsp;|&nbsp; URP6295 Urban Data Structure Basics &nbsp;|&nbsp; Final report &nbsp;|&nbsp; Repository: <a href="https://github.com/ao-he/Bicylist-System-726">github.com/ao-he/Bicylist-System-726</a></p>
+
+<h2>1. Introduction: the messy problem</h2>
+<p>Cities are spending more on bicycle facilities than ever. Federal funding for bicycle and pedestrian projects now averages about $1.44 billion a year, nearly double the level before 2021 (Federal Highway Administration 2022a). But a bike lane that is built is not necessarily a bike lane that is used. In California, riding on the wrong side of the road was the primary factor in 13.6 percent of fatal and serious-injury bicycle crashes in 2023 (SafeTREC 2025), and a video study in Changsha found that 64 percent of cyclists rode outside an available bike lane (Gao et al. 2020). Agencies mostly evaluate facilities with counts of how many cyclists pass, which say nothing about where on the street cyclists ride or which direction they travel.</p>
+<p>This matters to city transportation planners, who need to know whether a facility works as designed, and to safety analysts, who want to find locations with directional conflict before crashes reveal them. My main question is therefore: <b>at many locations, where do cyclists ride (bike lane, sidewalk or travel lane), and which way do they go relative to traffic?</b> The data that could answer it already exist as photos from cheap motion-triggered cameras, but photos are not data: they have no labels, no IDs and no tracks.</p>
+<p>This project addresses the lack of facility-use and direction data for cyclists by building a data pipeline that turns trail-camera photos into tables. It takes 5,094 motion-triggered still images from 19 camera deployments in Tempe, Arizona, together with a hand-drawn street map (ROI) for each camera, and produces a table of 1,823 rider events (<code>riders.csv</code>) and a table of 19 camera summaries (<code>all_locations_summary.csv</code>). I represent the data as a chain of tables, one per unit of observation (image, bicycle box, rider event, camera) linked by keys, plus one JSON polygon map per camera, because every question in this project is a count or a share at one of these units, and explicit keys make each grouping and join checkable. The rest of this report covers related work, the input data, the data structures, the operations, the output, how I checked it, and its limitations.</p>
+
+<h2>2. Related work</h2>
+<p><b>Counting studies.</b> Lemarchand et al. (2025) deployed motion-triggered field cameras at 25 locations in Tempe to produce 24-hour counts of bicycles, scooters and skateboards; my project uses the same camera network. Permanent counters and short manual counts, described in the Federal Highway Administration's <i>Traffic Monitoring Guide</i> (2022b), also work across many sites. All of these produce volumes per location. My project keeps the same many-site coverage but records, for each cyclist, the facility used and the direction of travel.</p>
+<p><b>Video observation.</b> Silva, Moeckel and Clifton (2023) compared cyclist interactions on on-street and sidewalk bike lanes from video at four street segments in Munich. Lowry and MacKenzie (2024) used commercial vision sensors on a redesigned street in Boise, Idaho, and measured how many cyclists rode against the design direction of a new protected bike lane. Xu et al. (2024) detected wrong-way cycling in sparsely sampled CCTV video. These studies capture facility use and direction, but they rely on continuous video and cover one street or a handful of segments. My input is two still photos per trigger, about two seconds apart, at 19 deployments, so I cannot track riders frame by frame and instead have to link boxes across photos by time and appearance.</p>
+<p><b>Trajectory data.</b> Dhakal et al. (2018) analyzed 12,202 GPS tracks from the CyclePhilly app and found that 42 percent of trips included wrong-way segments on one-way streets. Nabavi Niaki, Saunier and Miranda-Moreno (2018) clustered video trajectories at four Montreal locations. GPS records the route but not the position within the street, so it cannot separate a bike lane from the sidewalk beside it. My project trades route information for exact facility position at fixed locations.</p>
+<p><b>Independent volunteer counts.</b> The Tempe Bicycle Action Group (2024) counts cyclists at intersections each year and publishes sidewalk and wrong-way shares. It is a different instrument (peak hours, all approaches, human observers), and I use it only as an outside comparison.</p>
+
+<h2>3. Input data and representation</h2>
+<p><b>Source.</b> The photos come from an Arizona State University project that placed motion-triggered trail cameras at 25 locations in Tempe from January to April 2023 (Lemarchand et al. 2025). When it detects motion, a camera takes two still photos about two seconds apart. Some cameras were moved during the period, which gives 29 deployments. The full raw archive is about 134 GB, too large for the repository, so the README links to it and the repository holds the derived files.</p>
+<p><b>What one record looks like.</b> One record is one JPEG file, 1920 &times; 1088 pixels and about 0.5 MB, with metadata in its EXIF header: camera model (TC09), the time the photo was taken, size and exposure. The camera also burns a status bar into the bottom of the picture with the date, time and temperature. Of all this, the pipeline uses only the pixels and the EXIF time. The raw data have no labels, no rider IDs and no tracks. Figure 1 shows reference frames from eight cameras and the first table built from them.</p>
+<figure>
+  <img src="{{fig_input}}" alt="Reference frames from eight cameras and the first rows of capture_index.csv">
+  <figcaption><b>Figure 1.</b> Input data. Top: one reference frame from each of eight cameras, as written by the camera. Bottom: the first table built from the raw files, <code>capture_index.csv</code>, with one row per image (file name, image number, EXIF time); rows from Loc 04. This is also <code>input_example.png</code> in the repository.</figcaption>
+</figure>
+<p><b>Second input: the ROI.</b> For each camera I drew a region of interest (ROI) on its own view: one polygon each for the sidewalk, the bike lane and the travel lane, plus an arrow for the direction of near-side traffic, set by watching moving cars. Each ROI is a small JSON file (Figure 2). For Loc 04 the sidewalk polygon has 13 vertices, the bike lane 10 and the travel lane 10, all in pixel coordinates, and the flow arrow runs from (525, 587) to (1357, 873).</p>
+<figure class="narrow">
+  <img src="{{fig_roi}}" alt="ROI drawn on the Loc 04 camera view with the structure of loc_04.json">
+  <figcaption><b>Figure 2.</b> The ROI for Loc 04: sidewalk (blue), bike lane (green), travel lane (red) and the traffic-direction arrow, drawn on the camera's own view, with the structure of <code>loc_04.json</code>.</figcaption>
+</figure>
+<p><b>Size and preprocessing.</b> Of the 29 deployments, I set aside 10, each with a written reason: six mostly show people crossing the street, where "with" or "against" traffic has no meaning; three could not be annotated reliably; and one produced no usable photos. The 19 deployments analyzed (17 physical locations) hold 5,094 images. Two further problems needed handling before any table could be built. First, some camera clocks are wrong: in 4 of 16 reference frames the EXIF time says night but the photo shows daylight (for example, Loc 19 stamped 01:54). The dates agree with the moon-phase icon, so I only use time differences within one camera, never the time of day. Second, the same deployment is written four ways across sources (<code>loc_04</code>, <code>04</code>, <code>Loc_4.jpg</code>, and one moved camera is <code>Loc_5-1</code> in one place and <code>loc_05-2</code> in another), which I normalize before any join (Section 5).</p>
+<p><b>Third input: the hand count.</b> I reviewed every capture at the 19 deployments by hand and recorded 1,963 cycling events with their facility and direction (<code>data/manual_counts_new.csv</code>, one row per deployment). It is never used to set any parameter; it is used only to check the output (Section 7).</p>
+
+<h2>4. Data structures</h2>
+<p><b>A chain of tables, one per unit of observation.</b> The main structure is a sequence of tables (pandas DataFrames, saved as CSV), each with one clear meaning for a row and a key (Figure 3 and Table 1). Moving left to right, one row covers more: an image, a bicycle box, a rider event, a camera. A <b>rider event</b> is one cyclist passing one camera once; the same person passing twice is two events. I chose tables because every question in the project is a count or share at one of these units, which is exactly what group-by and join operations on keyed tables do well.</p>
+<figure>
+  <img src="{{fig_datamodel}}" alt="Data model: tables from raw stills to the camera summary, with units, keys and joins">
+  <figcaption><b>Figure 3.</b> Data model. Each card is one table: stage, file, what one row is, its key and its size, with a real example row on top. Arrows give the relationship between neighbouring tables (1:N, filter, N:1). Below, the audit files written during cleaning, the ROI maps joined in for facility and direction, and the hand count joined one to one for checking.</figcaption>
+</figure>
+<table>
+<caption><b>Table 1.</b> The tables in the pipeline.</caption>
+<tr><th>Table</th><th>One row is</th><th>Key</th><th class="n">Rows</th></tr>
+<tr><td><code>capture_index.csv</code></td><td>an image</td><td><code>location, img</code></td><td class="n">5,094</td></tr>
+<tr><td><code>detections_raw.csv</code></td><td>a bicycle box (before cleaning)</td><td><code>location, img, box</code></td><td class="n">one per box</td></tr>
+<tr><td><code>detections_riders.csv</code></td><td>a clean bicycle box, with facility and <code>rider_id</code></td><td><code>location, img, box</code></td><td class="n">after cleaning</td></tr>
+<tr><td><code>riders.csv</code></td><td>a rider event</td><td><code>location, rider_id</code></td><td class="n">1,823</td></tr>
+<tr><td><code>all_locations_summary.csv</code></td><td>a camera deployment</td><td><code>location</code></td><td class="n">19</td></tr>
+<tr><td><code>manual_counts_new.csv</code></td><td>a camera deployment (hand count)</td><td><code>loc</code> (text)</td><td class="n">19</td></tr>
+</table>
+<p><b>The ROI as a dictionary of polygons.</b> Each camera's street map is a JSON dictionary whose values are ordered lists of (x, y) pixel vertices, plus the two end points of the flow arrow. A polygon is the natural structure for the one operation it serves, a point-in-polygon test, and the file is small enough to read and correct by hand. A raster mask (a 1920 &times; 1088 array per camera) would also work but is far harder to inspect and edit, and correcting a map was a real task: one camera was missing its bike-lane polygons because that lane is not painted green.</p>
+<p><b>Linking as a graph.</b> Turning boxes into riders is a graph problem: each box is a node, and an edge joins two boxes that pass three gates (close in image number, close in EXIF time, similar in colour). A rider event is a connected chain. A table cannot hold edges directly, so the pipeline runs the linking in memory and stores only its result as a <code>rider_id</code> column on the box table.</p>
+<p><b>What weaker choices would have made hard or wrong.</b></p>
+<ul>
+<li><i>One flat table mixing photos and riders.</i> A rider appears in two photos, so counting rows would count boxes, not people, and inflate every count. Keeping one table per unit, with a key, prevents this double counting.</li>
+<li><i>Image number as time.</i> Because cameras are motion-triggered, neighbouring image numbers can be minutes apart and belong to different riders. Linking on file order alone would merge strangers; the EXIF time column is what makes the time gate possible.</li>
+<li><i>Location as a number.</i> If the hand count's key <code>04</code> is read as an integer, it becomes <code>4</code> and no longer matches. Reading keys as text and normalizing them is what makes the join work (Section 5).</li>
+<li><i>Empty instead of explicit missing values.</i> In <code>riders.csv</code>, an unknown direction is the string <code>"unknown"</code>, and <code>wrong_way</code> is empty only when direction is unknown or crossing. Filling those empty flags with <code>False</code> would quietly lower the wrong-way rate.</li>
+</ul>
+<p><b>Input–output table</b> (also in the README):</p>
+<table>
+<tr><th></th><th>Data structure</th><th>Description</th><th>File</th><th>Example</th></tr>
+<tr><td><b>Input</b></td><td>Image (JPEG + EXIF), plus a JSON polygon map per camera</td><td>One item = one still photo; 5,094 photos from 19 camera deployments in Tempe, AZ, Jan–Apr 2023. One ROI file per deployment.</td><td>raw photos (linked; about 134 GB); <code>configs/locations_new/loc_XX.json</code></td><td><code>input_example.png</code></td></tr>
+<tr><td><b>Output</b></td><td>Tabular</td><td><code>riders.csv</code>: one row = one rider event (1,823 rows). <code>all_locations_summary.csv</code>: one row = one camera deployment (19 rows).</td><td><code>outputs_new/all_locations_summary.csv</code>, per-location <code>riders.csv</code></td><td><code>output_example.png</code></td></tr>
+</table>
+
+<h2>5. Operations</h2>
+<p>I follow one real rider through every step: rider 86 at Loc 04, captured in <code>IM_21654.JPG</code> (EXIF time 15:54:23) and <code>IM_21655.JPG</code> (15:54:26) on 27 March 2023 (Figure 4).</p>
+<figure>
+  <img src="{{fig_onerider}}" alt="Rider 86 at Loc 04 followed from photo to one row of riders.csv">
+  <figcaption><b>Figure 4.</b> One rider through the pipeline: detection box, ROI lookup, linking two photos three seconds apart, direction against the flow arrow, and the resulting row of <code>riders.csv</code>. The box and arrows are drawn by the pipeline.</figcaption>
+</figure>
+<ol>
+<li><b>Index.</b> Read every JPEG's EXIF time and write one row per image to <code>capture_index.csv</code>: for example <code>(loc_04, IM_21654.JPG, 21654, 2023-03-27 15:54:23)</code>. The <code>location</code> column is added from the folder name, because it is not stored in the files.</li>
+<li><b>Detect.</b> Run a pretrained YOLOv8s detector, used as is with no training on these photos, at a low confidence threshold (0.10) and a large input size (1,280 pixels) so that small and night-time cyclists are not missed. Each bicycle box becomes a row of <code>detections_raw.csv</code>. In <code>IM_21655.JPG</code>, rider 86's box spans pixels (252, 547) to (331, 713).</li>
+<li><b>Clean.</b> Remove, in order: images outside the study window (29 at Loc 08), duplicate boxes on one bicycle (overlap or containment), parked bicycles that are photographed again every time someone walks past (same spot, at least 6 hits over at least 5 minutes), and fixed false positives such as tree leaves at night at Loc 10 (56 boxes, in a zone confirmed by eye). One step adds rows back: when a rider is found in only one photo of a pair, the other photo is searched again at a lower threshold. Every removed or added box is written to an audit file (<code>stationary_objects.csv</code>, <code>excluded_zone_dets.csv</code>, <code>second_pass_dets.csv</code>).</li>
+<li><b>Facility (spatial join).</b> Take five points along the bottom edge of each box, where the wheels touch the ground, and test each against the ROI polygons; where polygons overlap, priority is crosswalk, then bike lane, then sidewalk, then travel lane. The label with the most points wins. All five points of rider 86's box fall on the sidewalk, so the box is labeled <code>sidewalk</code>.</li>
+<li><b>Link.</b> Join two boxes into one rider only if their image numbers differ by at most 3, their EXIF times by at most 30 seconds, and their colour histograms agree. Rider 86's two boxes are one image apart, three seconds apart and similar in colour, so both get <code>rider_id = 86</code>. The rider's main facility (<code>dominant_space</code>) is the label seen most often across their boxes.</li>
+<li><b>Direction.</b> Measure the movement of the bottom-centre of the box from the first to the last photo. A direction is assigned only if the two photos are at most 4 seconds apart and the movement is at least 40 pixels; the movement is then compared with the ROI's flow arrow by its cosine. Mostly sideways movement (absolute cosine below 0.5) is labeled crossing. Rider 86 moved 501 pixels in 3.0 seconds, opposite to the arrow, so <code>direction_displacement = against_flow</code> and <code>wrong_way = True</code>.</li>
+<li><b>Aggregate.</b> Group <code>riders.csv</code> by <code>location</code> to get one row per camera. For Loc 04: 889 images, 220 rider events, of which 116 mainly on the sidewalk, 97 in the bike lane and 7 in the travel lane; 35 have a direction, 24 with the flow and 11 against.</li>
+<li><b>Join for checking.</b> The output must be joined to the hand count. Joined on the raw keys (<code>loc_04</code> against <code>04</code>), zero rows match. After normalizing every key to <code>loc_</code> + two digits + an optional <code>-2</code>, read as text, all 19 rows match one to one, and the merge passes pandas' <code>validate="1:1"</code> check.</li>
+</ol>
+
+<h2>6. Output and results</h2>
+<p>The output is two new tables created by the code: <code>riders.csv</code> (1,823 rows, one per rider event, with facility, direction and the measurements behind them) and <code>all_locations_summary.csv</code> (19 rows, one per camera). Figure 5 shows the first rows of the summary table. The results below use only this pipeline output.</p>
+<figure>
+  <img src="{{fig_output}}" alt="First six rows of all_locations_summary.csv">
+  <figcaption><b>Figure 5.</b> Output example: the first 6 of 19 rows of <code>all_locations_summary.csv</code> (also <code>output_example.png</code>).</figcaption>
+</figure>
+<p><b>Where cyclists ride.</b> Of the 1,823 rider events, 1,108 (61 percent) were mainly in the bike lane, 618 (34 percent) on the sidewalk and 97 (5 percent) in the travel lane. Applying a simple rule to each camera's shares (a type is dominant if its share is at least 0.6 and exceeds the next by at least 0.2; otherwise mixed) gives 10 bike-lane-dominant, 5 sidewalk-dominant, 3 mixed and 1 travel-lane-dominant deployment. Almost every analyzed location has a bike lane in view, yet at the sidewalk-dominant ones most cyclists ride beside it rather than in it.</p>
+<p><b>Which way they go.</b> The pipeline assigns a direction to 268 events (14.7 percent); 49 of them go against traffic, a pooled wrong-way rate of 18.3 percent. Grouping the direction calls by the pipeline's own location types shows the pattern of the project:</p>
+<table>
+<caption><b>Table 2.</b> Wrong-way rate by location type, from the pipeline output only.</caption>
+<tr><th>Location type (from pipeline shares)</th><th class="n">Deployments</th><th class="n">Events with a direction</th><th class="n">Against traffic</th><th class="n">Rate</th></tr>
+<tr><td>Bike-lane dominant</td><td class="n">10</td><td class="n">177</td><td class="n">19</td><td class="n">10.7%</td></tr>
+<tr><td>Mixed</td><td class="n">3</td><td class="n">53</td><td class="n">17</td><td class="n">32.1%</td></tr>
+<tr><td>Sidewalk dominant</td><td class="n">5</td><td class="n">36</td><td class="n">13</td><td class="n">36.1%</td></tr>
+<tr><td>Travel-lane dominant</td><td class="n">1</td><td class="n">2</td><td class="n">0</td><td class="n">n/a</td></tr>
+</table>
+<p>Where cyclists stay in the bike lane, about one in ten direction calls is wrong-way; where riding has moved onto the sidewalk, more than one in three is. Wrong-way riding in these data is mainly a facility-use problem: it follows where people ride. The pipeline's direction sample is small, though (36 calls at sidewalk-dominant deployments, and only 8 cameras with at least 10 calls, where the per-camera rank correlation between sidewalk share and wrong-way rate is 0.61, p = 0.11), so Section 7 checks the same pattern against the hand count.</p>
+
+<h2>7. Validation</h2>
+<p>I checked the output in five ways (Figure 6).</p>
+<ul>
+<li><b>Comparison with a full hand count.</b> The pipeline built 1,823 events against 1,963 in my hand count: a count ratio of 92.9 percent, with a correlation of 0.99 across the 19 cameras. Because the hand count records totals per camera, not a matched list of events, event-level precision and recall cannot be computed; I report the count ratio for that reason. The facility shares agree closely (correlation 0.98, mean absolute error about 5 percentage points at the 16 cameras with at least 10 events), and the location types from the pipeline match the hand count at 17 of 19 cameras; both disagreements are at the smallest deployments (Loc 21 and Loc 25).</li>
+<li><b>Hand-checked examples.</b> Every one of the 49 wrong-way calls was exported as a side-by-side verification image (first and last photo, with the movement and flow arrows drawn) and checked by eye: 49 of 49 are correct. During development this review found failure modes (two riders merged across triggers, boxes jumping between riders) that I fixed, and the review was repeated on the final output, so it is a check on the final calls rather than an untouched test set.</li>
+<li><b>Test cases with known answers.</b> <code>tests/test_pipeline_new.py</code> holds 14 unit tests with small inputs whose answers are known, covering duplicate-box removal, the ROI priority rule, the linking gates (time and colour), the parked-bike filter, the exclusion zones, the majority vote for facility and the direction rules; all 14 pass and need no image data.</li>
+<li><b>Sanity checks on keys and totals.</b> The join validates one to one (19 of 19); the three facility shares of each camera sum to one; and the number of rows per camera in <code>riders.csv</code> equals the summary's <code>riders</code> column (220 for Loc 04).</li>
+<li><b>The same pattern in two other sources.</b> In my hand count, which assigns a direction to every event, cyclists in the bike lane rode against traffic in 4.6 percent of events (55 of 1,195) and on the sidewalk in 49.6 percent (360 of 726). Across the 16 deployments with at least 10 events, sidewalk share and wrong-way rate have a rank correlation of 0.87. The Tempe Bicycle Action Group's independent 2024 count gives 0.79 between the same two measures across 16 intersections (Tempe Bicycle Action Group 2024).</li>
+</ul>
+<figure class="narrow">
+  <img src="{{fig_check}}" alt="Pipeline count against hand count for each camera">
+  <figcaption><b>Figure 6.</b> Cycling events per camera deployment, hand count (black) against pipeline (green), with the two headline checks.</figcaption>
+</figure>
+
+<h2>8. Limitations and future work</h2>
+<p>The largest limitation is direction coverage. The pipeline assigns a direction to only 14.7 percent of events. For about half of the rest, the raw archive simply has no second photo within four seconds; the others were missed in one photo or held back by conservative gates. A reader who used only the pipeline's per-camera wrong-way rates could be misled, because 18 of the 19 cameras rest on fewer than 36 direction calls. The counts can also mislead at specific places: at Loc 17 the pipeline sometimes splits one rider into two events and counts 458 against 420 by hand, while at night-heavy Loc 06, 18 and 19 it finds only 73 to 74 percent of riders. The data come from one city and one season, the hand count was made by one person, only the near side of each street is mapped, and the camera clocks rule out any time-of-day analysis. With more time I would estimate heading from a single photo, so that every event gets a direction; correct each camera clock against the burned-in status bar; and apply the pipeline to other cities to see whether the same location types recur.</p>
+
+<h2>9. Code</h2>
+<p>Repository: <a href="https://github.com/ao-he/Bicylist-System-726">https://github.com/ao-he/Bicylist-System-726</a>. It contains the pipeline (<code>scripts/run_rider_count_new.py</code>) and notebooks that run one location or all of them (<code>notebooks/run_rider_count_new.ipynb</code>, <code>notebooks/batch_summary_new.ipynb</code>), the ROI files (<code>configs/locations_new/</code>), the hand count (<code>data/manual_counts_new.csv</code>), the camera-level output (<code>outputs_new/all_locations_summary.csv</code>), a small example input (<code>data/raw_sequence_new/</code>), the unit tests, <code>input_example.png</code>, <code>output_example.png</code> and a README that summarizes this report.</p>
+
+<h2>References</h2>
+<div class="refs">
+<p>Dhakal, Nirbesh, Christopher R. Cherry, Ziwen Ling, and Mojdeh Azad. 2018. "Using CyclePhilly Data to Assess Wrong-Way Riding of Cyclists in Philadelphia." <i>Journal of Safety Research</i> 67: 145–153. https://doi.org/10.1016/j.jsr.2018.10.004.</p>
+<p>Federal Highway Administration. 2022a. "FHWA Announces New Guidance, Increased Funding for Infrastructure Program that Helps States and Communities Create Safer, More Walkable Streets." U.S. Department of Transportation. https://highways.dot.gov/newsroom/fhwa-announces-new-guidance-increased-funding-infrastructure-program-helps-states-and.</p>
+<p>Federal Highway Administration. 2022b. <i>Traffic Monitoring Guide</i>. U.S. Department of Transportation. https://www.fhwa.dot.gov/policyinformation/tmguide/.</p>
+<p>Gao, Yuyan, David C. Schwebel, Lingling Zhang, Wangxin Xiao, and Guoqing Hu. 2020. "Unsafe Bicycling Behavior in Changsha, China: A Video-Based Observational Study." <i>International Journal of Environmental Research and Public Health</i> 17 (9): 3256. https://doi.org/10.3390/ijerph17093256.</p>
+<p>Lemarchand, Dorian, Deborah Salon, Hue-Tam Jamme, and Thomas Czerniawski. 2025. "Counting Bicycles, Scooters, and Skateboards in Tempe, AZ." <i>Findings</i>. https://doi.org/10.32866/001c.141929.</p>
+<p>Lowry, Michael, and Don MacKenzie. 2024. <i>Using Computer Vision Devices to Evaluate Bicycle and Pedestrian Improvements</i>. Pacific Northwest Transportation Consortium (PacTrans), University of Washington. https://hdl.handle.net/1773/52662.</p>
+<p>Nabavi Niaki, Matin S., Nicolas Saunier, and Luis F. Miranda-Moreno. 2018. "Analysing Cyclist Behaviour at Cycling Facility Discontinuities Using Video Data." <i>Transactions on Transport Sciences</i> 9 (1). https://doi.org/10.5507/tots.2018.001.</p>
+<p>SafeTREC. 2025. "2025 SafeTREC Traffic Safety Facts: Bicycle Safety." Safe Transportation Research and Education Center, University of California, Berkeley. https://safetrec.berkeley.edu/2025-safetrec-traffic-safety-facts-bicycle-safety.</p>
+<p>Silva, Cat, Rolf Moeckel, and Kelly Clifton. 2023. "Comparative Observational Assessment of Cyclists' Interactions on Urban Streets with On-Street and Sidewalk Bike Lanes." <i>Transportation Research Record</i> 2677 (3): 836–848. https://doi.org/10.1177/03611981221118539.</p>
+<p>Tempe Bicycle Action Group. 2024. <i>Tempe Bike Count Report 2024</i>. Tempe, Arizona. https://www.biketempe.org/wp-content/uploads/2024/07/Tempe-Bike-Count-Report-2024.pdf.</p>
+<p>Xu, Jing, Wentao Shi, Sheng Ren, Lijuan Zhang, Weikai Yang, Pan Gao, and Jie Qin. 2024. "Fast Wrong-Way Cycling Detection in CCTV Videos: Sparse Sampling Is All You Need." arXiv preprint arXiv:2405.07293. https://arxiv.org/abs/2405.07293.</p>
+</div>
+
+</div>
+</body>
+</html>
